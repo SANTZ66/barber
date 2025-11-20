@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{ordenes.admin.titulo}">Gestión de Órdenes - Barber Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/admin/lista-ordenes.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body class="ordenes-admin-body">
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<main class="ordenes-admin-container">
+    <div class="container">
+        <!-- Header de la página -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <div class="header-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="header-text">
+                        <h1 th:text="#{ordenes.admin.encabezado}">Gestión de Órdenes</h1>
+                        <p th:text="#{ordenes.admin.subtitulo}">Administra y supervisa todas las órdenes del sistema</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/admin/dashboard}" class="btn-back">
+                        <i class="fas fa-arrow-left"></i>
+                        <span th:text="#{ordenes.admin.volver.dashboard}">Volver al Dashboard</span>
+                    </a>
+                    <button class="btn-refresh" onclick="location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                        <span th:text="#{ordenes.admin.actualizar}">Actualizar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="header-breadcrumb">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/admin/dashboard}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span th:text="#{ordenes.admin.breadcrumb.dashboard}">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <span th:text="#{ordenes.admin.breadcrumb.ordenes}">Gestión de Órdenes</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Mensajes de notificación -->
+        <div th:if="${mensaje}" class="custom-alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{ordenes.admin.alerta.cerrar}"></button>
+        </div>
+
+        <div th:if="${error}" class="custom-alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{ordenes.admin.alerta.cerrar}"></button>
+        </div>
+
+        <!-- Estadísticas por Estado -->
+        <div class="stats-container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card stat-total">
+                        <div class="stat-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalOrdenes" th:text="${ordenes.size()}">0</h3>
+                            <p th:text="#{ordenes.admin.stats.total}">Total Órdenes</p>
+                            <small class="stat-subtitle" th:text="#{ordenes.admin.stats.total.subtitulo}">En el sistema</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card stat-pending">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="pendientesCount">0</h3>
+                            <p th:text="#{ordenes.admin.stats.pendientes}">Pendientes</p>
+                            <small class="stat-subtitle" th:text="#{ordenes.admin.stats.pendientes.subtitulo}">Por procesar</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card stat-paid">
+                        <div class="stat-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="pagadasCount">0</h3>
+                            <p th:text="#{ordenes.admin.stats.pagadas}">Pagadas</p>
+                            <small class="stat-subtitle" th:text="#{ordenes.admin.stats.pagadas.subtitulo}">Confirmadas</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="stat-card stat-completed">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="completadasCount">0</h3>
+                            <p th:text="#{ordenes.admin.stats.completadas}">Completadas</p>
+                            <small class="stat-subtitle" th:text="#{ordenes.admin.stats.completadas.subtitulo}">Finalizadas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de filtros y búsqueda -->
+        <div class="filters-container">
+            <div class="filters-card">
+                <div class="filters-header">
+                    <div class="filters-title">
+                        <i class="fas fa-search"></i>
+                        <span th:text="#{ordenes.admin.filtros.titulo}">Búsqueda y Filtros</span>
+                    </div>
+                    <div class="filters-info">
+                        <span th:text="#{ordenes.admin.filtros.mostrando}">Mostrando</span>
+                        <span id="ordenesVisibles" th:text="${ordenes.size()}">0</span>
+                        <span th:text="#{ordenes.admin.filtros.ordenes}">órdenes</span>
+                    </div>
+                </div>
+
+                <div class="filters-content">
+                    <div class="search-section">
+                        <!-- Búsqueda por número de orden -->
+                        <form class="search-form" th:action="@{/admin/ordenes}" method="get">
+                            <div class="search-group">
+                                <div class="search-input-group">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" name="numeroOrden" class="search-input"
+                                           th:placeholder="#{ordenes.admin.busqueda.placeholder}" th:value="${numeroOrden}">
+                                    <button type="submit" class="search-btn">
+                                        <i class="fas fa-search"></i>
+                                        <span th:text="#{ordenes.admin.busqueda.boton}">Buscar</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Filtro por rango de fechas -->
+                        <form class="date-filter-form" th:action="@{/admin/ordenes}" method="get">
+                            <div class="date-filter-group">
+                                <div class="date-input-wrapper">
+                                    <label th:text="#{ordenes.admin.fecha.desde}">Desde:</label>
+                                    <input type="date" name="fechaInicio" class="date-input"
+                                           th:value="${fechaInicio}">
+                                </div>
+                                <div class="date-input-wrapper">
+                                    <label th:text="#{ordenes.admin.fecha.hasta}">Hasta:</label>
+                                    <input type="date" name="fechaFin" class="date-input"
+                                           th:value="${fechaFin}">
+                                </div>
+                                <button type="submit" class="date-filter-btn">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span th:text="#{ordenes.admin.fecha.filtrar}">Filtrar por Fecha</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros por Estado -->
+        <div class="status-filters-container">
+            <div class="status-filters-card">
+                <div class="status-filters-header">
+                    <div class="status-filters-title">
+                        <i class="fas fa-filter"></i>
+                        <span th:text="#{ordenes.admin.estado.filtros.titulo}">Filtrar por Estado</span>
+                    </div>
+                </div>
+
+                <div class="status-filters-content">
+                    <div class="status-filter-group">
+                        <a th:href="@{/admin/ordenes}" class="btn-status-filter"
+                           th:classappend="${filtroActivo == null or filtroActivo == ''} ? 'active' : ''">
+                            <i class="fas fa-list"></i>
+                            <span th:text="#{ordenes.admin.estado.todas}">Todas</span>
+                            <span class="filter-count" id="count-TODAS">0</span>
+                        </a>
+                        <a th:href="@{/admin/ordenes(estado='PENDIENTE')}" class="btn-status-filter"
+                           th:classappend="${filtroActivo == 'PENDIENTE'} ? 'active' : ''">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="#{ordenes.admin.estado.pendientes}">Pendientes</span>
+                            <span class="filter-count" id="count-PENDIENTE">0</span>
+                        </a>
+                        <a th:href="@{/admin/ordenes(estado='PAGADA')}" class="btn-status-filter"
+                           th:classappend="${filtroActivo == 'PAGADA'} ? 'active' : ''">
+                            <i class="fas fa-credit-card"></i>
+                            <span th:text="#{ordenes.admin.estado.pagadas}">Pagadas</span>
+                            <span class="filter-count" id="count-PAGADA">0</span>
+                        </a>
+                        <a th:href="@{/admin/ordenes(estado='COMPLETADA')}" class="btn-status-filter"
+                           th:classappend="${filtroActivo == 'COMPLETADA'} ? 'active' : ''">
+                            <i class="fas fa-check-circle"></i>
+                            <span th:text="#{ordenes.admin.estado.completadas}">Completadas</span>
+                            <span class="filter-count" id="count-COMPLETADA">0</span>
+                        </a>
+                        <a th:href="@{/admin/ordenes(filtro='hoy')}" class="btn-status-filter special-filter"
+                           th:classappend="${filtroActivo == 'hoy'} ? 'active' : ''">
+                            <i class="fas fa-calendar-day"></i>
+                            <span th:text="#{ordenes.admin.estado.hoy}">Hoy</span>
+                            <span class="filter-count" id="count-HOY">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Órdenes -->
+        <div class="ordenes-list-container">
+            <div class="ordenes-card">
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-list"></i>
+                        <span th:text="#{ordenes.admin.lista.titulo}">Lista de Órdenes</span>
+                        <span class="current-filter-label" id="currentFilterLabel">
+                            <th:block th:switch="${filtroActivo}">
+                                <span th:case="'PENDIENTE'" th:text="#{ordenes.admin.lista.filtro.pendientes}">- Pendientes</span>
+                                <span th:case="'PAGADA'" th:text="#{ordenes.admin.lista.filtro.pagadas}">- Pagadas</span>
+                                <span th:case="'COMPLETADA'" th:text="#{ordenes.admin.lista.filtro.completadas}">- Completadas</span>
+                                <span th:case="'hoy'" th:text="#{ordenes.admin.lista.filtro.hoy}">- Hoy</span>
+                                <span th:case="*" th:text="#{ordenes.admin.lista.filtro.todas}">- Todas las órdenes</span>
+                            </th:block>
+                        </span>
+                    </h3>
+                    <div class="view-controls">
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="table">
+                                <i class="fas fa-table"></i>
+                                <span th:text="#{ordenes.admin.vista.tabla}">Tabla</span>
+                            </button>
+                            <button class="view-btn" data-view="cards">
+                                <i class="fas fa-th-large"></i>
+                                <span th:text="#{ordenes.admin.vista.tarjetas}">Tarjetas</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista de Tabla -->
+                <div class="table-container" id="table-view">
+                    <div class="table-responsive">
+                        <table class="ordenes-table">
+                            <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag"></i> <span th:text="#{ordenes.admin.tabla.numero}">Nº Orden</span></th>
+                                <th><i class="fas fa-user"></i> <span th:text="#{ordenes.admin.tabla.cliente}">Cliente</span></th>
+                                <th><i class="fas fa-cut"></i> <span th:text="#{ordenes.admin.tabla.barbero}">Barbero</span></th>
+                                <th><i class="fas fa-calendar"></i> <span th:text="#{ordenes.admin.tabla.creada}">Creada</span></th>
+                                <th><i class="fas fa-calendar-check"></i> <span th:text="#{ordenes.admin.tabla.cita}">Cita</span></th>
+                                <th><i class="fas fa-dollar-sign"></i> <span th:text="#{ordenes.admin.tabla.total}">Total</span></th>
+                                <th><i class="fas fa-info-circle"></i> <span th:text="#{ordenes.admin.tabla.estado}">Estado</span></th>
+                                <th><i class="fas fa-credit-card"></i> <span th:text="#{ordenes.admin.tabla.pago}">Pago</span></th>
+                                <th><i class="fas fa-cogs"></i> <span th:text="#{ordenes.admin.tabla.acciones}">Acciones</span></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="orden : ${ordenes}"
+                                class="orden-row"
+                                th:attr="data-estado=${orden.estado}">
+                                <td>
+                                    <div class="orden-number">
+                                        <a th:href="@{/admin/ordenes/{id}(id=${orden.id})}" class="order-link">
+                                            <i class="fas fa-external-link-alt"></i>
+                                            <span th:text="${orden.numeroOrden}">ORD-20250523-AAA43</span>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="cliente-info">
+                                        <span class="cliente-name" th:text="${orden.cliente.nombre}">Cliente</span>
+                                        <small class="cliente-email" th:text="${orden.cliente.correo}">cliente@email.com</small>
+                                        <div class="cliente-telefono" th:if="${orden.cliente.tieneTelefonos()}">
+                                            <i class="fas fa-phone"></i>
+                                            <span th:text="${orden.cliente.telefonoPrincipal}">No disponible</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="barbero-info">
+                                        <span th:if="${orden.barbero != null}" th:text="${orden.barbero.nombre}">Barbero</span>
+                                        <span th:unless="${orden.barbero != null}" class="no-barbero" th:text="#{ordenes.admin.barbero.no.asignado}">No asignado</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fecha-info">
+                                        <span class="date" th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy')}">23/05/2025</span>
+                                        <span class="time" th:text="${#temporals.format(orden.fechaCreacion, 'HH:mm')}">20:23</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="cita-info" th:if="${orden.cita != null}">
+                                        <span class="date" th:text="${#temporals.format(orden.cita.fecha, 'dd/MM/yyyy')}">24/05/2025</span>
+                                        <span class="time" th:text="${orden.cita.hora}">10:00</span>
+                                    </div>
+                                    <span th:unless="${orden.cita != null}" class="no-cita" th:text="#{ordenes.admin.cita.sin.cita}">Sin cita</span>
+                                </td>
+                                <td>
+                                    <span class="orden-total" th:text="'$' + ${#numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge"
+                                          th:classappend="${orden.estado == 'PENDIENTE' ? 'status-pending' :
+                                                         orden.estado == 'PAGADA' ? 'status-paid' :
+                                                         orden.estado == 'COMPLETADA' ? 'status-completed' :
+                                                         orden.estado == 'CANCELADA' ? 'status-cancelled' :
+                                                         'status-unknown'}">
+                                        <th:block th:switch="${orden.estado}">
+                                            <span th:case="'PENDIENTE'" th:text="#{ordenes.admin.estado.pendiente}">PENDIENTE</span>
+                                            <span th:case="'PAGADA'" th:text="#{ordenes.admin.estado.pagada}">PAGADA</span>
+                                            <span th:case="'COMPLETADA'" th:text="#{ordenes.admin.estado.completada}">COMPLETADA</span>
+                                            <span th:case="'CANCELADA'" th:text="#{ordenes.admin.estado.cancelada}">CANCELADA</span>
+                                            <span th:case="*" th:text="${orden.estado}">DESCONOCIDO</span>
+                                        </th:block>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${orden.pago != null}"
+                                          class="payment-badge"
+                                          th:classappend="${orden.pago.estado == 'PENDIENTE' ? 'payment-pending' :
+                                                         orden.pago.estado == 'APROBADO' ? 'payment-approved' :
+                                                         orden.pago.estado == 'RECHAZADO' ? 'payment-rejected' :
+                                                         'payment-unknown'}">
+                                        <th:block th:switch="${orden.pago.estado}">
+                                            <span th:case="'PENDIENTE'" th:text="#{ordenes.admin.pago.pendiente}">PENDIENTE</span>
+                                            <span th:case="'APROBADO'" th:text="#{ordenes.admin.pago.aprobado}">APROBADO</span>
+                                            <span th:case="'RECHAZADO'" th:text="#{ordenes.admin.pago.rechazado}">RECHAZADO</span>
+                                                                                        <span th:case="*" th:text="${orden.pago.estado}">DESCONOCIDO</span>
+                                        </th:block>
+                                    </span>
+                                    <span th:unless="${orden.pago != null}" class="payment-badge payment-none" th:text="#{ordenes.admin.pago.sin.pago}">SIN PAGO</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a th:href="@{/admin/ordenes/{id}(id=${orden.id})}"
+                                           class="btn-action btn-view"
+                                           th:title="#{ordenes.admin.accion.ver.tooltip}">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button class="btn-action btn-edit"
+                                                th:title="#{ordenes.admin.accion.editar.tooltip}"
+                                                th:onclick="'editarOrden(' + ${orden.id} + ')'">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Vista de Tarjetas -->
+                <div class="cards-container d-none" id="cards-view">
+                    <div class="row">
+                        <div class="col-lg-6 col-xl-4" th:each="orden : ${ordenes}">
+                            <div class="orden-card-admin" th:attr="data-estado=${orden.estado}">
+                                <div class="orden-card-header">
+                                    <div class="orden-info">
+                                        <h5 th:text="${orden.numeroOrden}">ORD-20250523-AAA43</h5>
+                                        <p class="cliente-name" th:text="${orden.cliente.nombre}">Cliente</p>
+                                    </div>
+                                    <div class="orden-status">
+                                        <span class="status-badge"
+                                              th:classappend="${orden.estado == 'PENDIENTE' ? 'status-pending' :
+                                                             orden.estado == 'PAGADA' ? 'status-paid' :
+                                                             orden.estado == 'COMPLETADA' ? 'status-completed' :
+                                                             orden.estado == 'CANCELADA' ? 'status-cancelled' :
+                                                             'status-unknown'}">
+                                            <th:block th:switch="${orden.estado}">
+                                                <span th:case="'PENDIENTE'" th:text="#{ordenes.admin.estado.pendiente}">PENDIENTE</span>
+                                                <span th:case="'PAGADA'" th:text="#{ordenes.admin.estado.pagada}">PAGADA</span>
+                                                <span th:case="'COMPLETADA'" th:text="#{ordenes.admin.estado.completada}">COMPLETADA</span>
+                                                <span th:case="'CANCELADA'" th:text="#{ordenes.admin.estado.cancelada}">CANCELADA</span>
+                                                <span th:case="*" th:text="${orden.estado}">DESCONOCIDO</span>
+                                            </th:block>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="orden-card-body">
+                                    <div class="orden-details">
+                                        <div class="detail-item">
+                                            <i class="fas fa-cut"></i>
+                                            <span th:if="${orden.barbero != null}" th:text="${orden.barbero.nombre}">Barbero</span>
+                                            <span th:unless="${orden.barbero != null}" th:text="#{ordenes.admin.barbero.no.asignado}">No asignado</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-calendar"></i>
+                                            <span th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">23/05/2025 20:23</span>
+                                        </div>
+                                        <div class="detail-item" th:if="${orden.cita != null}">
+                                            <i class="fas fa-calendar-check"></i>
+                                            <span th:text="${#temporals.format(orden.cita.fecha, 'dd/MM/yyyy')} + ' ' + ${orden.cita.hora}">24/05/2025 10:00</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-envelope"></i>
+                                            <span th:text="${orden.cliente.correo}">cliente@email.com</span>
+                                        </div>
+                                        <div class="detail-item" th:if="${orden.cliente.tieneTelefonos()}">
+                                            <i class="fas fa-phone"></i>
+                                            <span th:text="${orden.cliente.telefonoPrincipal}">No disponible</span>
+                                        </div>
+                                    </div>
+                                    <div class="orden-total">
+                                        <span class="total-label" th:text="#{ordenes.admin.tarjeta.total.label}">Total:</span>
+                                        <span class="total-amount" th:text="'$' + ${#numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                                    </div>
+                                </div>
+                                <div class="orden-card-footer">
+                                    <a th:href="@{/admin/ordenes/{id}(id=${orden.id})}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                        <span th:text="#{ordenes.admin.tarjeta.ver.detalles}">Ver Detalles</span>
+                                    </a>
+                                    <button class="btn btn-outline-secondary btn-sm"
+                                            th:onclick="'editarOrden(' + ${orden.id} + ')'">
+                                        <i class="fas fa-edit"></i>
+                                        <span th:text="#{ordenes.admin.tarjeta.editar}">Editar</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado vacío -->
+                <div th:if="${ordenes.empty}" class="empty-state">
+                    <div class="empty-state-content">
+                        <div class="empty-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <h3 th:text="#{ordenes.admin.vacio.titulo}">No hay órdenes registradas</h3>
+                        <p th:text="#{ordenes.admin.vacio.descripcion}">Cuando se generen órdenes en el sistema, aparecerán aquí para su gestión.</p>
+                        <div class="empty-actions">
+                            <a th:href="@{/admin/dashboard}" class="btn btn-primary">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span th:text="#{ordenes.admin.vacio.volver}">Volver al Dashboard</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/lista-ordenes.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+    // Mensajes internacionalizados para JavaScript
+    window.i18nMessages = {
+        // Títulos y encabezados
+        titulo: /*[[#{ordenes.admin.titulo}]]*/ 'Gestión de Órdenes - Barber Shop',
+        encabezado: /*[[#{ordenes.admin.encabezado}]]*/ 'Gestión de Órdenes',
+
+        // Navegación
+        volverDashboard: /*[[#{ordenes.admin.volver.dashboard}]]*/ 'Volver al Dashboard',
+        actualizar: /*[[#{ordenes.admin.actualizar}]]*/ 'Actualizar',
+
+        // Estadísticas
+        totalOrdenes: /*[[#{ordenes.admin.stats.total}]]*/ 'Total Órdenes',
+        pendientes: /*[[#{ordenes.admin.stats.pendientes}]]*/ 'Pendientes',
+        pagadas: /*[[#{ordenes.admin.stats.pagadas}]]*/ 'Pagadas',
+        completadas: /*[[#{ordenes.admin.stats.completadas}]]*/ 'Completadas',
+
+        // Filtros
+        filtrosTitulo: /*[[#{ordenes.admin.filtros.titulo}]]*/ 'Búsqueda y Filtros',
+        mostrando: /*[[#{ordenes.admin.filtros.mostrando}]]*/ 'Mostrando',
+        ordenes: /*[[#{ordenes.admin.filtros.ordenes}]]*/ 'órdenes',
+        buscarPlaceholder: /*[[#{ordenes.admin.busqueda.placeholder}]]*/ 'Buscar por número de orden...',
+        buscarBoton: /*[[#{ordenes.admin.busqueda.boton}]]*/ 'Buscar',
+
+        // Estados de orden
+        estadoPendiente: /*[[#{ordenes.admin.estado.pendiente}]]*/ 'PENDIENTE',
+        estadoPagada: /*[[#{ordenes.admin.estado.pagada}]]*/ 'PAGADA',
+        estadoCompletada: /*[[#{ordenes.admin.estado.completada}]]*/ 'COMPLETADA',
+        estadoCancelada: /*[[#{ordenes.admin.estado.cancelada}]]*/ 'CANCELADA',
+
+        // Estados de pago
+        pagoAprobado: /*[[#{ordenes.admin.pago.aprobado}]]*/ 'APROBADO',
+        pagoPendiente: /*[[#{ordenes.admin.pago.pendiente}]]*/ 'PENDIENTE',
+        pagoRechazado: /*[[#{ordenes.admin.pago.rechazado}]]*/ 'RECHAZADO',
+        sinPago: /*[[#{ordenes.admin.pago.sin.pago}]]*/ 'SIN PAGO',
+
+        // Estados de datos
+        noAsignado: /*[[#{ordenes.admin.barbero.no.asignado}]]*/ 'No asignado',
+        sinCita: /*[[#{ordenes.admin.cita.sin.cita}]]*/ 'Sin cita',
+        noDisponible: /*[[#{ordenes.admin.telefono.no.disponible}]]*/ 'No disponible',
+
+        // Acciones
+        verDetalles: /*[[#{ordenes.admin.accion.ver}]]*/ 'Ver Detalles',
+        editarOrden: /*[[#{ordenes.admin.accion.editar}]]*/ 'Editar Orden',
+
+        // Vistas
+        vistaTabla: /*[[#{ordenes.admin.vista.tabla}]]*/ 'Tabla',
+        vistaTarjetas: /*[[#{ordenes.admin.vista.tarjetas}]]*/ 'Tarjetas',
+
+        // Filtros de estado
+        todas: /*[[#{ordenes.admin.estado.todas}]]*/ 'Todas',
+        hoy: /*[[#{ordenes.admin.estado.hoy}]]*/ 'Hoy',
+
+        // Fechas
+        desde: /*[[#{ordenes.admin.fecha.desde}]]*/ 'Desde:',
+        hasta: /*[[#{ordenes.admin.fecha.hasta}]]*/ 'Hasta:',
+        filtrarFecha: /*[[#{ordenes.admin.fecha.filtrar}]]*/ 'Filtrar por Fecha',
+
+        // Estado vacío
+        vacioTitulo: /*[[#{ordenes.admin.vacio.titulo}]]*/ 'No hay órdenes registradas',
+        vacioDescripcion: /*[[#{ordenes.admin.vacio.descripcion}]]*/ 'Cuando se generen órdenes en el sistema, aparecerán aquí para su gestión.',
+
+        // Mensajes JavaScript
+        confirmacionEditar: /*[[#{ordenes.admin.js.confirmacion.editar}]]*/ '¿Estás seguro de que deseas editar esta orden?',
+        errorCargar: /*[[#{ordenes.admin.js.error.cargar}]]*/ 'Error al cargar las órdenes',
+        actualizando: /*[[#{ordenes.admin.js.actualizando}]]*/ 'Actualizando...',
+        filtroAplicado: /*[[#{ordenes.admin.js.filtro.aplicado}]]*/ 'Filtro aplicado',
+        sinResultados: /*[[#{ordenes.admin.js.sin.resultados}]]*/ 'No se encontraron resultados',
+        cargando: /*[[#{ordenes.admin.js.cargando}]]*/ 'Cargando órdenes...'
+    };
+
+    // Variables del filtro activo
+    window.filtroActivo = /*[[${filtroActivo}]]*/ '';
+</script>
+
+</body>
+</html>
+

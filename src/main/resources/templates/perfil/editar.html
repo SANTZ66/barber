@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{perfil.editar.titulo}">Editar Perfil - Barbería Elegante</title>
+
+    <!-- Bootstrap y Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- CSS personalizado -->
+    <link rel="stylesheet" th:href="@{/perfil/editar.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- ===== CONTENEDOR PRINCIPAL ===== -->
+<div class="editar-perfil-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+
+                <!-- Header de la página -->
+                <div class="page-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="header-text">
+                            <h1 th:text="#{perfil.editar.header}">Editar Perfil</h1>
+                            <p th:text="#{perfil.editar.descripcion}">Actualiza tu información personal</p>
+                        </div>
+                    </div>
+                    <div class="header-breadcrumb">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a th:href="@{/home}">
+                                        <i class="fas fa-home me-1"></i><span th:text="#{perfil.editar.inicio}">Inicio</span>
+                                    </a>
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Alertas -->
+                <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show custom-alert" role="alert">
+                    <div class="alert-content">
+                        <i class="fas fa-check-circle alert-icon"></i>
+                        <div class="alert-text">
+                            <strong th:text="#{perfil.editar.exito}">¡Éxito!</strong>
+                            <span th:text="${mensajeExito}"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show custom-alert" role="alert">
+                    <div class="alert-content">
+                        <i class="fas fa-exclamation-circle alert-icon"></i>
+                        <div class="alert-text">
+                            <strong th:text="#{perfil.editar.error}">Error</strong>
+                            <span th:text="${mensajeError}"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Formulario principal -->
+                <div class="perfil-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-user me-2"></i>
+                            <span th:text="#{perfil.editar.informacion.personal}">Información Personal</span>
+                        </h3>
+                        <p th:text="#{perfil.editar.actualiza.datos}">Actualiza tus datos de contacto</p>
+                    </div>
+
+                    <div class="card-body">
+                        <!-- ✅ FORMULARIO CORREGIDO -->
+                        <form th:action="@{/perfil/actualizar}"
+                              method="post"
+                              id="formEditarPerfil"
+                              novalidate>
+
+                            <!-- Información del usuario actual -->
+                            <div class="user-info-section">
+                                <div class="user-avatar">
+                                    <div class="avatar-circle">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <div class="user-details">
+                                    <h4 th:text="${usuario.nombre}">Nombre del Usuario</h4>
+                                    <p class="user-role">
+                                        <i class="fas fa-tag me-1"></i>
+                                        <span th:text="${usuario.rol.nombre}">Cliente</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Campos del formulario -->
+                            <div class="form-section">
+
+                                <!-- ✅ NOMBRE COMPLETO -->
+                                <div class="input-wrapper mb-4">
+                                    <label for="nombre" class="form-label">
+                                        <i class="fas fa-user me-2"></i><span th:text="#{perfil.editar.nombre.completo}">Nombre completo</span>
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="nombre"
+                                           name="nombre"
+                                           th:value="${usuario.nombre}"
+                                           th:placeholder="#{perfil.editar.nombre.placeholder}"
+                                           placeholder="Ingresa tu nombre completo"
+                                           autocomplete="name"
+                                           required>
+                                    <div class="field-hint">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        <span th:text="#{perfil.editar.nombre.hint}">Mínimo 3 caracteres, máximo 100</span>
+                                    </div>
+                                </div>
+
+                                <!-- ✅ CORREO ELECTRÓNICO (readonly) -->
+                                <div class="input-wrapper mb-4">
+                                    <label for="correo" class="form-label">
+                                        <i class="fas fa-envelope me-2"></i><span th:text="#{perfil.editar.correo.electronico}">Correo electrónico</span>
+                                    </label>
+                                    <div class="readonly-input-container">
+                                        <input type="email"
+                                               class="form-control readonly-input"
+                                               id="correo"
+                                               th:value="${usuario.correo}"
+                                               readonly>
+                                        <div class="readonly-badge">
+                                            <i class="fas fa-lock"></i>
+                                        </div>
+                                    </div>
+                                    <div class="field-hint readonly-hint">
+                                        <i class="fas fa-shield-alt me-1"></i>
+                                        <span th:text="#{perfil.editar.correo.hint}">El correo no se puede modificar por seguridad</span>
+                                    </div>
+                                </div>
+
+                                <!-- ✅ TELÉFONO CORREGIDO -->
+                                <div class="input-wrapper mb-4">
+                                    <label for="telefono" class="form-label">
+                                        <i class="fas fa-phone me-2"></i><span th:text="#{perfil.editar.telefono}">Teléfono</span>
+                                    </label>
+                                    <input type="tel"
+                                           class="form-control"
+                                           id="telefono"
+                                           name="telefono"
+                                           th:value="${usuario.telefonoPrincipal != 'No disponible' ? usuario.telefonoPrincipal : ''}"
+                                           th:placeholder="#{perfil.editar.telefono.placeholder}"
+                                           placeholder="300 123 4567"
+                                           autocomplete="tel"
+                                           maxlength="12">
+                                    <div class="field-hint">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        <span th:text="#{perfil.editar.telefono.hint}">Formato: 300 123 4567 (10 dígitos)</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Botones de acción -->
+                            <div class="form-actions">
+                                <a th:href="@{/perfil}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i><span th:text="#{perfil.editar.cancelar}">Cancelar</span>
+                                </a>
+                                <button type="submit" class="btn btn-primary" id="guardarBtn">
+                                    <span class="btn-text">
+                                        <i class="fas fa-save me-2"></i><span th:text="#{perfil.editar.guardar}">Guardar Cambios</span>
+                                    </span>
+                                    <span class="btn-spinner" style="display: none;">
+                                        <i class="fas fa-spinner fa-spin me-2"></i><span th:text="#{perfil.editar.guardando}">Guardando...</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Sección de seguridad -->
+                <div class="security-card">
+                    <div class="security-header">
+                        <div class="security-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="security-content">
+                            <h4 th:text="#{perfil.editar.seguridad.titulo}">Seguridad de la Cuenta</h4>
+                            <p th:text="#{perfil.editar.seguridad.descripcion}">Mantén tu cuenta segura actualizando tu contraseña regularmente</p>
+                        </div>
+                        <div class="security-action">
+                            <a th:href="@{/perfil/cambiar-password}" class="btn btn-outline-gold">
+                                <i class="fas fa-key me-2"></i><span th:text="#{perfil.editar.cambiar.password}">Cambiar Contraseña</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="security-tips">
+                        <h5>
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <span th:text="#{perfil.editar.consejos.seguridad}">Consejos de Seguridad</span>
+                        </h5>
+                        <ul class="tips-list">
+                            <li>
+                                <i class="fas fa-check text-success me-2"></i>
+                                <span th:text="#{perfil.editar.consejo.password.unica}">Usa una contraseña única y segura</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check text-success me-2"></i>
+                                <span th:text="#{perfil.editar.consejo.cambiar.password}">Cambia tu contraseña cada 3-6 meses</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check text-success me-2"></i>
+                                <span th:text="#{perfil.editar.consejo.no.compartir}">No compartas tus credenciales</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+<script th:src="@{/perfil/editar.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{servicios.gestion.titulo}">Gestión de Servicios - Barber Shop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/admin/servicios.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body class="servicios-body">
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<main class="servicios-container">
+  <div class="container">
+    <!-- Header de la página -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="header-icon">
+            <i class="fas fa-cut"></i>
+          </div>
+          <div class="header-text">
+            <h1 th:text="#{servicios.gestion.encabezado}">Gestión de Servicios</h1>
+            <p th:text="#{servicios.gestion.subtitulo}">Administra los servicios ofrecidos en la barbería</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a th:href="@{/admin/servicios/nuevo}" class="btn-nuevo">
+            <i class="fas fa-plus"></i>
+            <span th:text="#{servicios.boton.nuevo}">Nuevo Servicio</span>
+          </a>
+          <a th:href="@{/admin/dashboard}" class="btn-volver">
+            <i class="fas fa-home"></i>
+            <span th:text="#{servicios.boton.volver}">Volver</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div class="header-breadcrumb">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a th:href="@{/admin/dashboard}">
+                <i class="fas fa-tachometer-alt"></i>
+                <span th:text="#{servicios.breadcrumb.dashboard}">Dashboard</span>
+              </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+              <i class="fas fa-cut"></i>
+              <span th:text="#{servicios.breadcrumb.servicios}">Servicios</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Mensajes de notificación -->
+    <div th:if="${mensaje}" class="custom-alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle"></i>
+      <span th:text="${mensaje}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{servicios.alerta.cerrar}"></button>
+    </div>
+
+    <div th:if="${error}" class="custom-alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle"></i>
+      <span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{servicios.alerta.cerrar}"></button>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="stats-container">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-cut"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number" th:text="${#lists.size(servicios)}">0</div>
+          <div class="stat-label" th:text="#{servicios.stats.total}">Total Servicios</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon active">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number" th:text="${#lists.size(servicios.?[activo])}">0</div>
+          <div class="stat-label" th:text="#{servicios.stats.activos}">Servicios Activos</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon inactive">
+          <i class="fas fa-pause-circle"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number" th:text="${#lists.size(servicios.?[!activo])}">0</div>
+          <div class="stat-label" th:text="#{servicios.stats.inactivos}">Servicios Inactivos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de servicios -->
+    <div class="servicios-card" th:if="${!#lists.isEmpty(servicios)}">
+      <div class="card-header">
+        <div class="header-title">
+          <i class="fas fa-list"></i>
+          <h3 th:text="#{servicios.lista.titulo}">Lista de Servicios</h3>
+        </div>
+        <div class="header-filters">
+          <div class="filter-group">
+            <select class="form-select filter-select" id="filtroCategoria">
+              <option value="" th:text="#{servicios.lista.filtro.categorias}">Todas las categorías</option>
+              <option value="CORTE" th:text="#{servicios.categoria.corte}">Corte</option>
+              <option value="BARBA" th:text="#{servicios.categoria.barba}">Barba</option>
+              <option value="COMBO" th:text="#{servicios.categoria.combo}">Combo</option>
+              <option value="ESPECIAL" th:text="#{servicios.categoria.especial}">Especial</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <select class="form-select filter-select" id="filtroEstado">
+              <option value="" th:text="#{servicios.lista.filtro.estados}">Todos los estados</option>
+              <option value="activo" th:text="#{servicios.lista.filtro.activos}">Activos</option>
+              <option value="inactivo" th:text="#{servicios.lista.filtro.inactivos}">Inactivos</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-container">
+          <table class="servicios-table">
+            <thead>
+            <tr>
+              <th>
+                <i class="fas fa-cut"></i>
+                <span th:text="#{servicios.tabla.servicio}">Servicio</span>
+              </th>
+              <th>
+                <i class="fas fa-tags"></i>
+                <span th:text="#{servicios.tabla.categoria}">Categoría</span>
+              </th>
+              <th>
+                <i class="fas fa-dollar-sign"></i>
+                <span th:text="#{servicios.tabla.precio}">Precio</span>
+              </th>
+              <th>
+                <i class="fas fa-clock"></i>
+                <span th:text="#{servicios.tabla.duracion}">Duración</span>
+              </th>
+              <th>
+                <i class="fas fa-toggle-on"></i>
+                <span th:text="#{servicios.tabla.estado}">Estado</span>
+              </th>
+              <th>
+                <i class="fas fa-cogs"></i>
+                <span th:text="#{servicios.tabla.acciones}">Acciones</span>
+              </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="servicio : ${servicios}" class="servicio-row"
+                th:data-categoria="${servicio.categoria}"
+                th:data-estado="${servicio.activo ? 'activo' : 'inactivo'}">
+              <td>
+                <div class="servicio-info">
+                  <div class="servicio-icon">
+                    <i class="fas fa-cut"></i>
+                  </div>
+                  <div class="servicio-details">
+                    <div class="servicio-name" th:text="${servicio.nombre}">Nombre del servicio</div>
+                    <div class="servicio-description" th:text="${servicio.descripcion}">Descripción breve</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="categoria-badge"
+                      th:classappend="${servicio.categoria == 'CORTE' ? 'categoria-corte' :
+                                     servicio.categoria == 'BARBA' ? 'categoria-barba' :
+                                     servicio.categoria == 'COMBO' ? 'categoria-combo' :
+                                     'categoria-especial'}"
+                      th:text="#{${'servicios.categoria.' + #strings.toLowerCase(servicio.categoria)}}"></span>
+              </td>
+              <td>
+                <span class="precio-amount" th:text="'$' + ${#numbers.formatDecimal(servicio.precio, 0, 'COMMA', 0, 'POINT')}">$25,000</span>
+              </td>
+              <td>
+                <!-- CORRECCIÓN: Separamos la concatenación usando elementos separados -->
+                <span class="duracion-badge">
+                  <span th:text="${servicio.duracionMinutos}">30</span>
+                  <span th:text="' ' + #{servicios.duracion.minutos}"> min</span>
+                </span>
+              </td>
+              <td>
+                <!-- CORRECCIÓN: Separamos las expresiones condicionales -->
+                <span th:if="${servicio.activo}"
+                      class="estado-badge estado-activo"
+                      th:text="#{servicios.estado.activo}">Activo</span>
+                <span th:unless="${servicio.activo}"
+                      class="estado-badge estado-inactivo"
+                      th:text="#{servicios.estado.inactivo}">Inactivo</span>
+              </td>
+              <td>
+                <div class="acciones-group">
+                  <a th:href="@{/admin/servicios/editar/{id}(id=${servicio.id})}"
+                     class="btn-accion btn-editar" th:title="#{servicios.accion.editar}">
+                    <i class="fas fa-edit"></i>
+                  </a>
+
+                  <form th:if="${servicio.activo}"
+                        th:action="@{/admin/servicios/desactivar/{id}(id=${servicio.id})}"
+                        method="post" class="form-inline">
+                    <button type="submit" class="btn-accion btn-desactivar"
+                            th:title="#{servicios.accion.desactivar}"
+                            onclick="return confirmarDesactivacion(event, this)">
+                      <i class="fas fa-toggle-off"></i>
+                    </button>
+                  </form>
+
+                  <form th:if="${!servicio.activo}"
+                        th:action="@{/admin/servicios/activar/{id}(id=${servicio.id})}"
+                        method="post" class="form-inline">
+                    <button type="submit" class="btn-accion btn-activar"
+                            th:title="#{servicios.accion.activar}"
+                            onclick="return confirmarActivacion(event, this)">
+                      <i class="fas fa-toggle-on"></i>
+                    </button>
+                  </form>
+
+                  <form th:action="@{/admin/servicios/eliminar/{id}(id=${servicio.id})}"
+                        method="post" class="form-inline">
+                    <button type="submit" class="btn-accion btn-eliminar"
+                            th:title="#{servicios.accion.eliminar}"
+                            onclick="return confirmarEliminacion(event, this)">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensaje si no hay servicios -->
+    <div th:if="${#lists.isEmpty(servicios)}" class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-cut"></i>
+      </div>
+      <h3 th:text="#{servicios.vacio.titulo}">No hay servicios registrados</h3>
+      <p th:text="#{servicios.vacio.descripcion}">Comienza agregando tu primer servicio para que los clientes puedan hacer reservas.</p>
+      <a th:href="@{/admin/servicios/nuevo}" class="btn-nuevo-empty">
+        <i class="fas fa-plus"></i>
+        <span th:text="#{servicios.vacio.boton}">Agregar Primer Servicio</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/servicios.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+  // Mensajes internacionalizados para JavaScript
+  window.i18nMessages = {
+    // Filtros
+    todasCategorias: /*[[#{servicios.lista.filtro.categorias}]]*/ 'Todas las categorías',
+    todosEstados: /*[[#{servicios.lista.filtro.estados}]]*/ 'Todos los estados',
+    activos: /*[[#{servicios.lista.filtro.activos}]]*/ 'Activos',
+    inactivos: /*[[#{servicios.lista.filtro.inactivos}]]*/ 'Inactivos',
+
+    // Categorías
+    categoriaCorte: /*[[#{servicios.categoria.corte}]]*/ 'Corte',
+    categoriaBarba: /*[[#{servicios.categoria.barba}]]*/ 'Barba',
+    categoriaCombo: /*[[#{servicios.categoria.combo}]]*/ 'Combo',
+    categoriaEspecial: /*[[#{servicios.categoria.especial}]]*/ 'Especial',
+
+    // Estados
+    estadoActivo: /*[[#{servicios.estado.activo}]]*/ 'Activo',
+    estadoInactivo: /*[[#{servicios.estado.inactivo}]]*/ 'Inactivo',
+
+    // Duración
+    minutos: /*[[#{servicios.duracion.minutos}]]*/ 'min',
+
+    // Confirmaciones
+    confirmarDesactivarTitulo: /*[[#{servicios.confirmar.desactivar.titulo}]]*/ '¿Desactivar servicio?',
+    confirmarDesactivarMensaje: /*[[#{servicios.confirmar.desactivar.mensaje}]]*/ 'El servicio no estará disponible para nuevas reservas',
+    confirmarActivarTitulo: /*[[#{servicios.confirmar.activar.titulo}]]*/ '¿Activar servicio?',
+    confirmarActivarMensaje: /*[[#{servicios.confirmar.activar.mensaje}]]*/ 'El servicio estará disponible para nuevas reservas',
+    confirmarEliminarTitulo: /*[[#{servicios.confirmar.eliminar.titulo}]]*/ '¿Eliminar servicio?',
+    confirmarEliminarMensaje: /*[[#{servicios.confirmar.eliminar.mensaje}]]*/ 'Esta acción no se puede deshacer',
+    confirmarSi: /*[[#{servicios.confirmar.si}]]*/ 'Sí',
+    confirmarCancelar: /*[[#{servicios.confirmar.cancelar}]]*/ 'Cancelar'
+  };
+</script>
+
+</body>
+</html>

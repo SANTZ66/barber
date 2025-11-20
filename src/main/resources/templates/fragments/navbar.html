@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-modern">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <!-- Logo SVG inline (Opción 1 - Recomendada) -->
+      <svg class="logo-timespot" width="180" height="40" viewBox="0 0 180 40" xmlns="http://www.w3.org/2000/svg">
+        <!-- Icono de reloj -->
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="20" cy="20" r="2" fill="#d4af37"/>
+        <line x1="20" y1="20" x2="20" y2="10" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="20" y1="20" x2="28" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Texto TimeSpot -->
+        <text x="45" y="16" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Time</text>
+        <text x="45" y="30" font-family="'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#d4af37">Spot</text>
+
+        <!-- Punto decorativo -->
+        <circle cx="135" cy="20" r="3" fill="#d4af37"/>
+      </svg>
+
+      <!-- Texto alternativo para accesibilidad -->
+      <span class="visually-hidden" th:text="#{navbar.logo.alt}">TimeSpot - Gestión de Tiempo</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarModern"
+            aria-controls="navbarModern" aria-expanded="false" th:aria-label="#{navbar.toggle.navigation}">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarModern">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="/" th:text="#{navbar.inicio}">Inicio</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="/home" th:text="#{navbar.dashboard}">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/servicios" th:text="#{navbar.servicios}">Servicios</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/ordenes" th:text="#{navbar.ordenes}">Órdenes</a>
+        </li>
+
+        <!-- Selector de idiomas -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle language-selector" href="#" id="languageDropdown"
+             role="button" data-bs-toggle="dropdown" aria-expanded="false"
+             th:aria-label="#{navbar.idioma.selector}">
+            <i class="bi bi-globe me-1"></i>
+            <span id="current-language" th:text="#{navbar.idioma}">ES</span>
+          </a>
+          <ul class="dropdown-menu language-menu" aria-labelledby="languageDropdown">
+            <li>
+              <a class="dropdown-item language-option" th:href="@{''(lang='es')}" data-lang="es" data-flag="🇪🇸">
+                <span class="flag-emoji">🇪🇸</span>
+                <span class="language-name">Español</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item language-option" th:href="@{''(lang='en')}" data-lang="en" data-flag="🇺🇸">
+                <span class="flag-emoji">🇺🇸</span>
+                <span class="language-name">English</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item language-option" th:href="@{''(lang='pt')}" data-lang="pt" data-flag="🇧🇷">
+                <span class="flag-emoji">🇧🇷</span>
+                <span class="language-name">Português</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Menú para usuarios autenticados -->
+        <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown"
+             role="button" data-bs-toggle="dropdown" aria-expanded="false"
+             th:aria-label="#{navbar.menu.usuario}">
+            <i class="bi bi-person-circle me-1"></i>
+            <span sec:authentication="name">Usuario</span>
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li>
+              <a class="dropdown-item" href="/cliente/dashboard">
+                <i class="bi bi-speedometer2 me-2"></i>
+                <span th:text="#{navbar.dashboard}">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="/ordenes">
+                <i class="bi bi-calendar-check me-2"></i>
+                <span th:text="#{navbar.mis.citas}">Mis Citas</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="/perfil/editar">
+                <i class="bi bi-person me-2"></i>
+                <span th:text="#{navbar.mi.perfil}">Mi Perfil</span>
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form th:action="@{/logout}" method="post" class="dropdown-item p-0">
+                <button type="submit" class="dropdown-item text-danger">
+                  <i class="bi bi-box-arrow-right me-2"></i>
+                  <span th:text="#{navbar.cerrar.sesion}">Cerrar Sesión</span>
+                </button>
+              </form>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <!-- Botones para usuarios no autenticados -->
+      <div class="d-flex" sec:authorize="!isAuthenticated()">
+        <a href="/login" class="navbar-btn navbar-btn-outline me-2" th:text="#{navbar.iniciar.sesion}">Iniciar Sesión</a>
+        <a href="/registro" class="navbar-btn navbar-btn-primary" th:text="#{navbar.registrarse}">Registrarse</a>
+      </div>
+
+      <!-- Botón de carrito para usuarios autenticados -->
+      <div class="d-flex" sec:authorize="isAuthenticated()">
+        <a href="/carrito" class="cart-btn ms-3">
+          <i class="bi bi-cart3 me-1"></i>
+          <span th:text="#{navbar.carrito}">Carrito</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+</body>
+</html>

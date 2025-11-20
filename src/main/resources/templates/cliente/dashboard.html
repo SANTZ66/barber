@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{dashboard.cliente.titulo}">Dashboard Cliente - Barbería</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+
+    <!-- Estilos del navbar y footer -->
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+
+    <!-- Estilos del dashboard -->
+    <link rel="stylesheet" th:href="@{/cliente/dashboard.css}">
+</head>
+<body>
+<!-- Incluir el navbar desde fragments/navbar -->
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<div class="container mt-5">
+    <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${mensajeExito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{dashboard.alerta.cerrar}"></button>
+    </div>
+
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h2 th:text="#{dashboard.cliente.encabezado}">Dashboard de Cliente</h2>
+        </div>
+        <div class="col-auto">
+            <span class="badge bg-primary p-2">
+                <i class="bi bi-clock me-1"></i>
+                <span id="current-date-time"></span>
+            </span>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="bi bi-scissors" style="font-size: 3rem; color: #0d6efd;"></i>
+                    </div>
+                    <h4 class="card-title" th:text="#{dashboard.servicios.titulo}">Explora Nuestros Servicios</h4>
+                    <p class="card-text" th:text="#{dashboard.servicios.descripcion}">Descubre nuestra variedad de servicios de barbería y añádelos a tu carrito para agendar una cita.</p>
+                    <a th:href="@{/servicios}" class="btn btn-primary btn-lg mt-2">
+                        <i class="bi bi-search me-2"></i>
+                        <span th:text="#{dashboard.servicios.boton}">Ver Servicios</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="bi bi-receipt" style="font-size: 3rem; color: #0d6efd;"></i>
+                    </div>
+                    <h4 class="card-title" th:text="#{dashboard.ordenes.titulo}">Mis Órdenes y Citas</h4>
+                    <p class="card-text" th:text="#{dashboard.ordenes.descripcion}">Consulta el historial de tus órdenes, pagos y citas agendadas en un solo lugar.</p>
+                    <a th:href="@{/ordenes}" class="btn btn-primary btn-lg mt-2">
+                        <i class="bi bi-list-check me-2"></i>
+                        <span th:text="#{dashboard.ordenes.boton}">Ver Órdenes</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 2.5rem; color: #0d6efd;"></i>
+                    </div>
+                    <h5 class="card-title" th:text="#{dashboard.perfil.titulo}">Mi Perfil</h5>
+                    <p class="card-text" th:text="#{dashboard.perfil.descripcion}">Actualiza tu información personal y preferencias.</p>
+                    <a th:href="@{/perfil/editar}" class="btn btn-outline-primary mt-2">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        <span th:text="#{dashboard.perfil.boton}">Editar Perfil</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="bi bi-shield-lock" style="font-size: 2.5rem; color: #0d6efd;"></i>
+                    </div>
+                    <h5 class="card-title" th:text="#{dashboard.seguridad.titulo}">Seguridad</h5>
+                    <p class="card-text" th:text="#{dashboard.seguridad.descripcion}">Actualiza tu contraseña y configura tus opciones de seguridad.</p>
+                    <a th:href="@{/perfil/cambiar-password}" class="btn btn-outline-primary mt-2">
+                        <i class="bi bi-key me-2"></i>
+                        <span th:text="#{dashboard.seguridad.boton}">Cambiar Contraseña</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="bi bi-cart3" style="font-size: 2.5rem; color: #0d6efd;"></i>
+                    </div>
+                    <h5 class="card-title" th:text="#{dashboard.carrito.titulo}">Mi Carrito</h5>
+                    <p class="card-text" th:text="#{dashboard.carrito.descripcion}">Revisa los servicios en tu carrito y procede al checkout.</p>
+                    <a th:href="@{/carrito}" class="btn btn-outline-primary mt-2">
+                        <i class="bi bi-cart-check me-2"></i>
+                        <span th:text="#{dashboard.carrito.boton}">Ver Carrito</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Scripts del navbar y footer -->
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<!-- Script del dashboard -->
+<script th:src="@{/cliente/dashboard.js}"></script>
+</body>
+</html>

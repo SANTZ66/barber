@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CORRECCIÓN: Separamos el título condicional -->
+    <title th:if="${servicio.id == null}" th:text="#{servicio.formulario.nuevo.titulo}">Nuevo Servicio - Barber Shop</title>
+    <title th:unless="${servicio.id == null}" th:text="#{servicio.formulario.editar.titulo}">Editar Servicio - Barber Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/admin/formulario-servicio.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body class="formulario-body">
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<main class="formulario-container">
+    <div class="container">
+        <!-- Header de la página -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <div class="header-icon">
+                        <i class="fas fa-cut" th:if="${servicio.id == null}"></i>
+                        <i class="fas fa-edit" th:if="${servicio.id != null}"></i>
+                    </div>
+                    <div class="header-text">
+                        <!-- CORRECCIÓN: Separamos el encabezado condicional -->
+                        <h1 th:if="${servicio.id == null}" th:text="#{servicio.formulario.nuevo.encabezado}">Nuevo Servicio</h1>
+                        <h1 th:unless="${servicio.id == null}" th:text="#{servicio.formulario.editar.encabezado}">Editar Servicio</h1>
+
+                        <!-- CORRECCIÓN: Separamos el subtítulo condicional -->
+                        <p th:if="${servicio.id == null}" th:text="#{servicio.formulario.nuevo.subtitulo}">Crear nuevo servicio</p>
+                        <p th:unless="${servicio.id == null}" th:text="#{servicio.formulario.editar.subtitulo}">Modificar servicio existente</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/admin/servicios}" class="btn-volver">
+                        <i class="fas fa-arrow-left"></i>
+                        <span th:text="#{servicio.formulario.volver}">Volver a Servicios</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="header-breadcrumb">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/admin/dashboard}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span th:text="#{servicio.formulario.breadcrumb.dashboard}">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/admin/servicios}">
+                                <i class="fas fa-cut"></i>
+                                <span th:text="#{servicio.formulario.breadcrumb.servicios}">Servicios</span>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <!-- CORRECCIÓN: Separamos el breadcrumb condicional -->
+                            <span th:if="${servicio.id == null}">
+                                <i class="fas fa-plus"></i>
+                                <span th:text="#{servicio.formulario.breadcrumb.nuevo}">Nuevo</span>
+                            </span>
+                            <span th:unless="${servicio.id == null}">
+                                <i class="fas fa-edit"></i>
+                                <span th:text="#{servicio.formulario.breadcrumb.editar}">Editar</span>
+                            </span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Alertas de error/éxito -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}">Error</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{servicio.formulario.alerta.cerrar}"></button>
+        </div>
+
+        <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${mensaje}">Mensaje</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{servicio.formulario.alerta.cerrar}"></button>
+        </div>
+
+        <!-- Formulario del servicio -->
+        <div class="formulario-card">
+            <div class="card-header">
+                <div class="header-title">
+                    <i class="fas fa-info-circle"></i>
+                    <h3 th:text="#{servicio.formulario.card.titulo}">Información del Servicio</h3>
+                </div>
+                <div class="header-subtitle">
+                    <!-- CORRECCIÓN: Separamos el subtítulo del card -->
+                    <p th:if="${servicio.id == null}" th:text="#{servicio.formulario.card.subtitulo.crear}">Completa todos los campos para crear el servicio</p>
+                    <p th:unless="${servicio.id == null}" th:text="#{servicio.formulario.card.subtitulo.actualizar}">Modifica los campos necesarios para actualizar el servicio</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form th:action="@{/admin/servicios/guardar}" th:object="${servicio}" method="post" enctype="multipart/form-data" id="formularioServicio">
+                    <input type="hidden" th:field="*{id}">
+                    <!-- Campo oculto para el tipo de imagen -->
+                    <input type="hidden" id="tipoImagen" name="tipoImagen" value="url">
+
+                    <!-- Información básica -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-info-circle"></i>
+                            <h4 th:text="#{servicio.formulario.basica.titulo}">Información Básica</h4>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nombre" class="form-label required">
+                                    <i class="fas fa-tag"></i>
+                                    <span th:text="#{servicio.formulario.nombre.label}">Nombre del servicio</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control custom-input"
+                                       id="nombre"
+                                       th:field="*{nombre}"
+                                       th:placeholder="#{servicio.formulario.nombre.placeholder}"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">
+                                    El nombre es obligatorio
+                                </div>
+                                <div class="form-help">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span th:text="#{servicio.formulario.nombre.ayuda}">Nombre que verán los clientes</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="categoria" class="form-label required">
+                                    <i class="fas fa-tags"></i>
+                                    <span th:text="#{servicio.formulario.categoria.label}">Categoría</span>
+                                </label>
+                                <select class="form-select custom-select" id="categoria" th:field="*{categoria}" required>
+                                    <option value="" th:text="#{servicio.formulario.categoria.placeholder}">Selecciona una categoría</option>
+                                    <option value="CORTE" data-icon="fas fa-cut" th:text="#{servicio.categoria.corte.opcion}">Corte de cabello</option>
+                                    <option value="BARBA" data-icon="fas fa-user-tie" th:text="#{servicio.categoria.barba.opcion}">Barba</option>
+                                    <option value="COMBO" data-icon="fas fa-star" th:text="#{servicio.categoria.combo.opcion}">Combo</option>
+                                    <option value="TRATAMIENTO" data-icon="fas fa-spa" th:text="#{servicio.categoria.tratamiento.opcion}">Tratamiento</option>
+                                    <option value="COLOR" data-icon="fas fa-palette" th:text="#{servicio.categoria.color.opcion}">Color</option>
+                                    <option value="CEJAS" data-icon="fas fa-eye" th:text="#{servicio.categoria.cejas.opcion}">Cejas</option>
+                                    <option value="OTRO" data-icon="fas fa-ellipsis-h" th:text="#{servicio.categoria.otro.opcion}">Otro</option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}">
+                                    La categoría es obligatoria
+                                </div>
+                                <div class="form-help">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span th:text="#{servicio.formulario.categoria.ayuda}">Ayuda a organizar los servicios</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">
+                                <i class="fas fa-align-left"></i>
+                                <span th:text="#{servicio.formulario.descripcion.label}">Descripción</span>
+                            </label>
+                            <textarea class="form-control custom-textarea"
+                                      id="descripcion"
+                                      th:field="*{descripcion}"
+                                      rows="4"
+                                      th:placeholder="#{servicio.formulario.descripcion.placeholder}"></textarea>
+                            <div class="form-help">
+                                <i class="fas fa-info-circle"></i>
+                                <span th:text="#{servicio.formulario.descripcion.ayuda}">Información detallada que verán los clientes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Precios y duración -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-dollar-sign"></i>
+                            <h4 th:text="#{servicio.formulario.precio.titulo}">Precio y Duración</h4>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="precio" class="form-label required">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <span th:text="#{servicio.formulario.precio.label}">Precio</span>
+                                </label>
+                                <div class="input-group custom-input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </span>
+                                    <input type="number"
+                                           class="form-control"
+                                           id="precio"
+                                           th:field="*{precio}"
+                                           min="0"
+                                           step="1000"
+                                           th:placeholder="#{servicio.formulario.precio.placeholder}"
+                                           required>
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}">
+                                    El precio debe ser mayor o igual a 0
+                                </div>
+                                <div class="form-help">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span th:text="#{servicio.formulario.precio.ayuda}">Precio en pesos colombianos</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="duracionMinutos" class="form-label required">
+                                    <i class="fas fa-clock"></i>
+                                    <span th:text="#{servicio.formulario.duracion.label}">Duración (minutos)</span>
+                                </label>
+                                <div class="input-group custom-input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-clock"></i>
+                                    </span>
+                                    <input type="number"
+                                           class="form-control"
+                                           id="duracionMinutos"
+                                           th:field="*{duracionMinutos}"
+                                           min="1"
+                                           max="480"
+                                           th:placeholder="#{servicio.formulario.duracion.placeholder}"
+                                           required>
+                                    <span class="input-group-text" th:text="#{servicio.formulario.duracion.unidad}">min</span>
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('duracionMinutos')}" th:errors="*{duracionMinutos}">
+                                    La duración debe ser entre 1 y 480 minutos
+                                </div>
+                                <div class="form-help">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span th:text="#{servicio.formulario.duracion.ayuda}">Tiempo estimado del servicio</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Imagen del servicio -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-image"></i>
+                            <h4 th:text="#{servicio.formulario.imagen.titulo}">Imagen del Servicio</h4>
+                        </div>
+
+                        <div class="imagen-options">
+                            <div class="option-tabs">
+                                <button type="button" class="tab-button active" data-tab="url">
+                                    <i class="fas fa-link"></i>
+                                    <span th:text="#{servicio.formulario.imagen.tab.url}">URL de Imagen</span>
+                                </button>
+                                <button type="button" class="tab-button" data-tab="archivo">
+                                    <i class="fas fa-upload"></i>
+                                    <span th:text="#{servicio.formulario.imagen.tab.archivo}">Subir Imagen</span>
+                                </button>
+                            </div>
+
+                            <!-- Opción URL -->
+                            <div class="tab-content active" id="tab-url">
+                                <div class="mb-3">
+                                    <label for="imagenUrl" class="form-label">
+                                        <i class="fas fa-link"></i>
+                                        <span th:text="#{servicio.formulario.imagen.url.label}">URL de imagen</span>
+                                    </label>
+                                    <input type="url"
+                                           class="form-control custom-input"
+                                           id="imagenUrl"
+                                           th:field="*{imagenUrl}"
+                                           th:placeholder="#{servicio.formulario.imagen.url.placeholder}">
+                                    <div class="form-help">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span th:text="#{servicio.formulario.imagen.url.ayuda}">Ingresa la URL de una imagen externa</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Opción subir archivo -->
+                            <div class="tab-content" id="tab-archivo">
+                                <div class="mb-3">
+                                    <label for="imagenArchivo" class="form-label">
+                                        <i class="fas fa-upload"></i>
+                                        <span th:text="#{servicio.formulario.imagen.archivo.label}">Subir imagen desde tu dispositivo</span>
+                                    </label>
+                                    <div class="upload-area" id="uploadArea">
+                                        <div class="upload-content">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <h5 th:text="#{servicio.formulario.imagen.archivo.drag}">Arrastra una imagen aquí</h5>
+                                            <p th:text="#{servicio.formulario.imagen.archivo.click}">o haz clic para seleccionar</p>
+                                            <input type="file"
+                                                   class="form-control d-none"
+                                                   id="imagenArchivo"
+                                                   name="imagenArchivo"
+                                                   accept="image/*">
+                                        </div>
+                                        <div class="upload-preview d-none" id="uploadPreview">
+                                            <img id="previewImage" src="" alt="Vista previa">
+                                            <div class="preview-info">
+                                                <p id="fileName"></p>
+                                                <button type="button" class="btn-remove" id="removeImage">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-help">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span th:text="#{servicio.formulario.imagen.archivo.ayuda}">Formatos: JPG, PNG, GIF, WEBP. Tamaño máximo: 5MB</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Vista previa de imagen -->
+                            <div class="image-preview" id="imagePreview" style="display: none;">
+                                <h6>
+                                    <i class="fas fa-eye"></i>
+                                    <span th:text="#{servicio.formulario.imagen.preview}">Vista previa</span>
+                                </h6>
+                                <div class="preview-container">
+                                    <img id="previewImg" src="" alt="Vista previa del servicio">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-cogs"></i>
+                            <h4 th:text="#{servicio.formulario.configuracion.titulo}">Configuración</h4>
+                        </div>
+
+                        <div class="custom-checkbox-container">
+                            <div class="custom-checkbox">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="activo"
+                                       th:field="*{activo}">
+                                <label class="form-check-label" for="activo">
+                                    <i class="fas fa-toggle-on"></i>
+                                    <span th:text="#{servicio.formulario.activo.label}">Servicio activo</span>
+                                </label>
+                            </div>
+                            <div class="form-help">
+                                <i class="fas fa-info-circle"></i>
+                                <span th:text="#{servicio.formulario.activo.ayuda}">Los servicios inactivos no se mostrarán a los clientes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="form-actions">
+                        <div class="actions-container">
+                            <a th:href="@{/admin/servicios}" class="btn-cancelar">
+                                <i class="fas fa-times"></i>
+                                <span th:text="#{servicio.formulario.cancelar}">Cancelar</span>
+                            </a>
+                            <!-- CORRECCIÓN: Separamos el botón de submit -->
+                            <button th:if="${servicio.id == null}" type="submit" class="btn-guardar" id="btnGuardar">
+                                <i class="fas fa-save"></i>
+                                <span th:text="#{servicio.formulario.crear}">Crear Servicio</span>
+                            </button>
+                            <button th:unless="${servicio.id == null}" type="submit" class="btn-guardar" id="btnGuardar">
+                                <i class="fas fa-save"></i>
+                                <span th:text="#{servicio.formulario.actualizar}">Actualizar Servicio</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/formulario-servicio.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+    // Mensajes internacionalizados para JavaScript
+    window.i18nMessages = {
+        // Labels de formulario
+        nombreLabel: /*[[#{servicio.formulario.nombre.label}]]*/ 'Nombre del servicio',
+        categoriaLabel: /*[[#{servicio.formulario.categoria.label}]]*/ 'Categoría',
+        precioLabel: /*[[#{servicio.formulario.precio.label}]]*/ 'Precio',
+        duracionLabel: /*[[#{servicio.formulario.duracion.label}]]*/ 'Duración (minutos)',
+
+        // Placeholders
+        nombrePlaceholder: /*[[#{servicio.formulario.nombre.placeholder}]]*/ 'Ej: Corte clásico',
+        categoriaPlaceholder: /*[[#{servicio.formulario.categoria.placeholder}]]*/ 'Selecciona una categoría',
+        precioPlaceholder: /*[[#{servicio.formulario.precio.placeholder}]]*/ '25000',
+        duracionPlaceholder: /*[[#{servicio.formulario.duracion.placeholder}]]*/ '30',
+        imagenUrlPlaceholder: /*[[#{servicio.formulario.imagen.url.placeholder}]]*/ 'https://ejemplo.com/imagen.jpg',
+
+        // Categorías
+        categoriaCorte: /*[[#{servicio.categoria.corte.opcion}]]*/ 'Corte de cabello',
+        categoriaBarba: /*[[#{servicio.categoria.barba.opcion}]]*/ 'Barba',
+        categoriaCombo: /*[[#{servicio.categoria.combo.opcion}]]*/ 'Combo',
+        categoriaTratamiento: /*[[#{servicio.categoria.tratamiento.opcion}]]*/ 'Tratamiento',
+        categoriaColor: /*[[#{servicio.categoria.color.opcion}]]*/ 'Color',
+        categoriaCejas: /*[[#{servicio.categoria.cejas.opcion}]]*/ 'Cejas',
+        categoriaOtro: /*[[#{servicio.categoria.otro.opcion}]]*/ 'Otro',
+
+        // Imagen
+        imagenDrag: /*[[#{servicio.formulario.imagen.archivo.drag}]]*/ 'Arrastra una imagen aquí',
+        imagenClick: /*[[#{servicio.formulario.imagen.archivo.click}]]*/ 'o haz clic para seleccionar',
+        imagenPreview: /*[[#{servicio.formulario.imagen.preview}]]*/ 'Vista previa',
+
+        // Unidades
+        minutos: /*[[#{servicio.formulario.duracion.unidad}]]*/ 'min',
+
+        // Validaciones
+        nombreRequerido: /*[[#{servicio.formulario.validacion.nombre.requerido}]]*/ 'El nombre del servicio es obligatorio',
+        categoriaRequerida: /*[[#{servicio.formulario.validacion.categoria.requerida}]]*/ 'Debes seleccionar una categoría',
+        precioRequerido: /*[[#{servicio.formulario.validacion.precio.requerido}]]*/ 'El precio es obligatorio',
+        precioMinimo: /*[[#{servicio.formulario.validacion.precio.minimo}]]*/ 'El precio debe ser mayor o igual a 0',
+        duracionRequerida: /*[[#{servicio.formulario.validacion.duracion.requerida}]]*/ 'La duración es obligatoria',
+        duracionRango: /*[[#{servicio.formulario.validacion.duracion.rango}]]*/ 'La duración debe estar entre 1 y 480 minutos',
+        imagenFormato: /*[[#{servicio.formulario.validacion.imagen.formato}]]*/ 'Formato de imagen no válido',
+        imagenTamaño: /*[[#{servicio.formulario.validacion.imagen.tamaño}]]*/ 'La imagen es demasiado grande (máximo 5MB)',
+
+        // Botones
+        cancelar: /*[[#{servicio.formulario.cancelar}]]*/ 'Cancelar',
+        crear: /*[[#{servicio.formulario.crear}]]*/ 'Crear Servicio',
+        actualizar: /*[[#{servicio.formulario.actualizar}]]*/ 'Actualizar Servicio',
+
+        // Tabs de imagen
+        tabUrl: /*[[#{servicio.formulario.imagen.tab.url}]]*/ 'URL de Imagen',
+        tabArchivo: /*[[#{servicio.formulario.imagen.tab.archivo}]]*/ 'Subir Imagen'
+    };
+
+    // Variable para determinar si es edición o creación
+    window.esEdicion = /*[[${servicio.id != null}]]*/ false;
+</script>
+
+</body>
+</html>

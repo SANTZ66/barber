@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{login.titulo}">Iniciar Sesión - Barbería Premium</title>
+
+    <!-- Bootstrap y Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS personalizado -->
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="login-background">
+        <div class="container">
+            <div class="row justify-content-center align-items-center min-vh-100">
+                <div class="col-lg-5 col-md-7 col-sm-9">
+                    <div class="login-card">
+                        <div class="login-header">
+                            <div class="logo-section">
+                                <i class="fas fa-cut logo-icon"></i>
+                                <h2 class="login-title" th:text="#{login.iniciar.sesion}">Iniciar Sesión</h2>
+                                <p class="login-subtitle" th:text="#{login.subtitulo}">Accede a tu cuenta de Barbería Premium</p>
+                            </div>
+                        </div>
+
+                        <div class="login-body">
+                            <!-- Alertas -->
+                            <div th:if="${param.error}" class="alert alert-danger alert-custom" id="errorAlert">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span th:text="#{login.error}">Correo o contraseña incorrectos</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <div th:if="${param.logout}" class="alert alert-success alert-custom" id="logoutAlert">
+                                <i class="fas fa-check-circle"></i>
+                                <span th:text="#{login.logout}">Has cerrado sesión correctamente</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <div th:if="${param.registroExitoso}" class="alert alert-success alert-custom" id="successAlert">
+                                <i class="fas fa-user-check"></i>
+                                <span th:text="#{login.registro.exitoso}">¡Registro exitoso! Ahora puedes iniciar sesión</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <!-- Formulario -->
+                            <form th:action="@{/login}" method="post" id="loginForm" novalidate>
+                                <div class="form-group">
+                                    <label for="username" class="form-label">
+                                        <i class="fas fa-envelope"></i> <span th:text="#{login.correo}">Correo electrónico</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="email"
+                                               class="form-control"
+                                               id="username"
+                                               name="username"
+                                               th:placeholder="#{login.correo.placeholder}"
+                                               placeholder="tu@email.com"
+                                               required>
+                                        <div class="invalid-feedback"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="password" class="form-label">
+                                        <i class="fas fa-lock"></i> <span th:text="#{login.password}">Contraseña</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password"
+                                               class="form-control"
+                                               id="password"
+                                               name="password"
+                                               th:placeholder="#{login.password.placeholder}"
+                                               placeholder="••••••••"
+                                               required>
+                                        <button type="button" class="password-toggle" id="togglePassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <div class="invalid-feedback"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-options">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember-me">
+                                        <label class="form-check-label" for="rememberMe" th:text="#{login.recordarme}">
+                                            Recordarme
+                                        </label>
+                                    </div>
+                                    <a href="#" class="forgot-password" th:text="#{login.olvido.password}">¿Olvidaste tu contraseña?</a>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-login" id="loginBtn">
+                                    <span class="btn-text" th:text="#{login.iniciar.sesion}">Iniciar Sesión</span>
+                                    <span class="btn-spinner" style="display: none;">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </span>
+                                </button>
+                            </form>
+
+                            <!-- Divider -->
+                            <div class="divider">
+                                <span th:text="#{login.continuar.con}">O continúa con</span>
+                            </div>
+
+                            <!-- Google Login -->
+                            <a href="/oauth2/authorization/google" class="btn btn-google">
+                                <i class="fab fa-google"></i>
+                                <span th:text="#{login.google}">Continuar con Google</span>
+                            </a>
+                        </div>
+
+                        <div class="login-footer">
+                            <p><span th:text="#{login.no.cuenta}">¿No tienes una cuenta?</span>
+                                <a th:href="@{/registro}" class="register-link" th:text="#{login.registrate}">Regístrate aquí</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/login.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+</body>
+</html>

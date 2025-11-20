@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{clientes.gestion.titulo}">Gestión de Clientes - Barber Shop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/admin/clientes.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo animado -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<div class="main-wrapper">
+  <div class="container-fluid">
+    <!-- Header de la página -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <i class="fas fa-users"></i>
+            <span th:text="#{clientes.gestion.encabezado}">Gestión de Clientes</span>
+          </h1>
+          <p class="page-subtitle" th:text="#{clientes.gestion.subtitulo}">Administra y supervisa todos los clientes registrados en el sistema</p>
+        </div>
+        <div class="header-actions">
+          <div class="stats-overview">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-user-check"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-number" th:text="${#lists.size(usuarios.?[isRoleCliente() and activo])}">0</span>
+                <span class="stat-label" th:text="#{clientes.stats.activos}">Activos</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon inactive">
+                <i class="fas fa-user-times"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-number" th:text="${#lists.size(usuarios.?[isRoleCliente() and !activo])}">0</span>
+                <span class="stat-label" th:text="#{clientes.stats.inactivos}">Inactivos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas -->
+    <div th:if="${mensajeExito}" class="alert alert-success alert-custom fade show" role="alert">
+      <div class="alert-content">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${mensajeExito}"></span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{clientes.alerta.cerrar}"></button>
+    </div>
+
+    <div th:if="${mensajeError}" class="alert alert-danger alert-custom fade show" role="alert">
+      <div class="alert-content">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span th:text="${mensajeError}"></span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{clientes.alerta.cerrar}"></button>
+    </div>
+
+    <!-- Panel de control -->
+    <div class="control-panel">
+      <div class="search-section">
+        <div class="search-container">
+          <div class="search-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <input type="text"
+                 id="buscarCliente"
+                 class="search-input"
+                 th:placeholder="#{clientes.buscar.placeholder}"
+                 autocomplete="off">
+          <div class="search-clear" id="clearSearch" style="display: none;">
+            <i class="fas fa-times"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-group">
+          <label class="filter-label" th:text="#{clientes.filtro.label}">Filtrar por estado:</label>
+          <select id="filtroEstado" class="filter-select">
+            <option value="todos" th:text="#{clientes.filtro.todos}">Todos los clientes</option>
+            <option value="activos" th:text="#{clientes.filtro.activos}">Solo activos</option>
+            <option value="inactivos" th:text="#{clientes.filtro.inactivos}">Solo inactivos</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de clientes -->
+    <div class="clientes-card">
+      <div class="card-header">
+        <div class="card-header-content">
+          <div class="card-icon">
+            <i class="fas fa-table"></i>
+          </div>
+          <div class="card-info">
+            <h3 class="card-title" th:text="#{clientes.tabla.titulo}">Lista de Clientes</h3>
+            <p class="card-subtitle" th:text="#{clientes.tabla.subtitulo}">Información detallada de todos los clientes registrados</p>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-outline-secondary btn-sm" id="exportarBtn" th:data-tooltip="#{clientes.tabla.exportar.tooltip}">
+            <i class="fas fa-download"></i>
+            <span th:text="#{clientes.tabla.exportar}">Exportar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Estado vacío -->
+        <div id="estadoVacio" class="empty-state" style="display: none;">
+          <div class="empty-icon">
+            <i class="fas fa-users-slash"></i>
+          </div>
+          <h3 class="empty-title" th:text="#{clientes.vacio.titulo}">No se encontraron clientes</h3>
+          <p class="empty-description" th:text="#{clientes.vacio.descripcion}">
+            No hay clientes que coincidan con los criterios de búsqueda actuales.
+            Intenta ajustar los filtros o la búsqueda.
+          </p>
+        </div>
+
+        <!-- Tabla responsive -->
+        <div class="table-container" id="tablaContainer">
+          <div class="table-responsive">
+            <table class="table clientes-table">
+              <thead>
+              <tr>
+                <th>
+                  <div class="th-content" style="--index: 0">
+                    <i class="fas fa-hashtag"></i>
+                    <span th:text="#{clientes.tabla.id}">ID</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content" style="--index: 1">
+                    <i class="fas fa-user"></i>
+                    <span th:text="#{clientes.tabla.cliente}">Cliente</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content" style="--index: 2">
+                    <i class="fas fa-envelope"></i>
+                    <span th:text="#{clientes.tabla.correo}">Correo</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content" style="--index: 3">
+                    <i class="fas fa-phone"></i>
+                    <span th:text="#{clientes.tabla.telefono}">Teléfono</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content" style="--index: 4">
+                    <i class="fas fa-info-circle"></i>
+                    <span th:text="#{clientes.tabla.estado}">Estado</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content" style="--index: 5">
+                    <i class="fas fa-cogs"></i>
+                    <span th:text="#{clientes.tabla.acciones}">Acciones</span>
+                  </div>
+                </th>
+              </tr>
+              </thead>
+              <tbody id="clientesTableBody">
+              <tr th:each="usuario, iterStat : ${usuarios}"
+                  th:if="${usuario.isRoleCliente()}"
+                  class="table-row cliente-fila"
+                  th:style="'--row-index: ' + ${iterStat.index}"
+                  th:data-estado="${usuario.activo ? 'activo' : 'inactivo'}"
+                  th:data-search="${usuario.nombre + ' ' + usuario.correo + ' ' + (usuario.telefonoPrincipal ?: '')}">
+
+                <td>
+                  <span class="table-id" th:text="${usuario.id}"></span>
+                </td>
+
+                <td>
+                  <div class="client-info">
+                    <div class="client-avatar">
+                      <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="client-details">
+                      <span class="client-name" th:text="${usuario.nombre}"></span>
+                      <span class="client-id" th:text="'ID: ' + ${usuario.id}"></span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="contact-info">
+                    <span class="contact-email" th:text="${usuario.correo}"></span>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="phone-info">
+                    <span th:if="${usuario.telefonoPrincipal != null and !#strings.isEmpty(usuario.telefonoPrincipal)}"
+                          class="phone-number"
+                          th:text="${usuario.telefonoPrincipal}"></span>
+                    <span th:unless="${usuario.telefonoPrincipal != null and !#strings.isEmpty(usuario.telefonoPrincipal)}"
+                          class="phone-number"
+                          th:text="#{clientes.telefono.no.registrado}"></span>
+                  </div>
+                </td>
+
+                <td>
+                  <span th:if="${usuario.activo}" class="status-badge status-active">
+                    <i class="fas fa-check-circle"></i>
+                    <span th:text="#{clientes.estado.activo}">Activo</span>
+                  </span>
+                  <span th:unless="${usuario.activo}" class="status-badge status-inactive">
+                    <i class="fas fa-times-circle"></i>
+                    <span th:text="#{clientes.estado.inactivo}">Inactivo</span>
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn btn-info btn-sm action-btn"
+                            data-bs-toggle="modal"
+                            th:data-bs-target="'#detalleModal' + ${usuario.id}"
+                            th:data-tooltip="#{clientes.accion.ver.detalles}">
+                      <i class="fas fa-eye"></i>
+                    </button>
+
+                    <!-- Botón para usuarios activos -->
+                    <form th:if="${usuario.activo}"
+                          th:action="@{/admin/clientes/toggle-estado}"
+                          method="post"
+                          class="d-inline">
+                      <input type="hidden" name="clienteId" th:value="${usuario.id}">
+                      <button type="submit"
+                              class="btn btn-sm action-btn btn-danger"
+                              th:data-tooltip="#{clientes.accion.desactivar}">
+                        <i class="fas fa-user-slash"></i>
+                      </button>
+                    </form>
+
+                    <!-- Botón para usuarios inactivos -->
+                    <form th:unless="${usuario.activo}"
+                          th:action="@{/admin/clientes/toggle-estado}"
+                          method="post"
+                          class="d-inline">
+                      <input type="hidden" name="clienteId" th:value="${usuario.id}">
+                      <button type="submit"
+                              class="btn btn-sm action-btn btn-success"
+                              th:data-tooltip="#{clientes.accion.activar}">
+                        <i class="fas fa-user-check"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modales para cada cliente -->
+<div th:each="usuario : ${usuarios}"
+     th:if="${usuario.isRoleCliente()}"
+     class="modal fade"
+     th:id="'detalleModal' + ${usuario.id}"
+     tabindex="-1"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content custom-modal">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="modal-title-content">
+          <h5 class="modal-title" th:text="#{clientes.modal.titulo}">Detalles del Cliente</h5>
+          <p class="modal-subtitle" th:text="#{clientes.modal.subtitulo}">Información completa del cliente seleccionado</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{clientes.modal.cerrar}"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="client-profile">
+          <div class="profile-header">
+            <div class="profile-avatar-large">
+              <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="profile-info">
+              <h3 class="client-name-large" th:text="${usuario.nombre}"></h3>
+              <p class="client-email-large" th:text="${usuario.correo}"></p>
+              <div class="client-status-large">
+                <span th:if="${usuario.activo}" class="status-badge status-active">
+                  <i class="fas fa-check-circle"></i>
+                  <span th:text="#{clientes.modal.estado.activo}">Cliente Activo</span>
+                </span>
+                <span th:unless="${usuario.activo}" class="status-badge status-inactive">
+                  <i class="fas fa-times-circle"></i>
+                  <span th:text="#{clientes.modal.estado.inactivo}">Cliente Inactivo</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-details">
+            <div class="detail-section">
+              <h4 class="section-title">
+                <i class="fas fa-info-circle"></i>
+                <span th:text="#{clientes.modal.info.general}">Información General</span>
+              </h4>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label" th:text="#{clientes.modal.id.cliente}">ID del Cliente</span>
+                  <span class="detail-value" th:text="${usuario.id}"></span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label" th:text="#{clientes.modal.correo.electronico}">Correo Electrónico</span>
+                  <span class="detail-value" th:text="${usuario.correo}"></span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label" th:text="#{clientes.modal.estado.cuenta}">Estado de la Cuenta</span>
+                  <span class="detail-value">
+                    <span th:if="${usuario.activo}" class="text-success">
+                      <i class="fas fa-check-circle"></i>
+                      <span th:text="#{clientes.modal.cuenta.activa}">Activa</span>
+                    </span>
+                    <span th:unless="${usuario.activo}" class="text-danger">
+                      <i class="fas fa-times-circle"></i>
+                      <span th:text="#{clientes.modal.cuenta.inactiva}">Inactiva</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h4 class="section-title">
+                <i class="fas fa-phone"></i>
+                <span th:text="#{clientes.modal.info.contacto}">Información de Contacto</span>
+              </h4>
+              <div class="phones-container">
+                <div th:if="${usuario.tieneTelefonos()}" class="phones-list">
+                  <div th:each="telefono : ${usuario.telefonos}" class="phone-item">
+                    <div class="phone-icon">
+                      <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="phone-details">
+                      <span class="phone-type" th:text="${telefono.tipo}"></span>
+                      <span class="phone-number-detail" th:text="${telefono.numero}"></span>
+                      <span th:if="${telefono.principal}" class="phone-badge" th:text="#{clientes.modal.telefono.principal}">Principal</span>
+                    </div>
+                  </div>
+                </div>
+                <div th:unless="${usuario.tieneTelefonos()}" class="no-phones">
+                  <i class="fas fa-phone-slash"></i>
+                  <span th:text="#{clientes.modal.sin.telefonos}">No hay teléfonos registrados</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-btn" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i>
+          <span th:text="#{clientes.modal.boton.cerrar}">Cerrar</span>
+        </button>
+
+        <!-- Botón para usuarios activos en modal -->
+        <form th:if="${usuario.activo}"
+              th:action="@{/admin/clientes/toggle-estado}"
+              method="post"
+              class="d-inline">
+          <input type="hidden" name="clienteId" th:value="${usuario.id}">
+          <button type="submit" class="btn modal-btn btn-danger">
+            <i class="fas fa-user-slash"></i>
+            <span th:text="#{clientes.modal.boton.desactivar}">Desactivar Cliente</span>
+          </button>
+        </form>
+
+        <!-- Botón para usuarios inactivos en modal -->
+        <form th:unless="${usuario.activo}"
+              th:action="@{/admin/clientes/toggle-estado}"
+              method="post"
+              class="d-inline">
+          <input type="hidden" name="clienteId" th:value="${usuario.id}">
+          <button type="submit" class="btn modal-btn btn-success">
+            <i class="fas fa-user-check"></i>
+            <span th:text="#{clientes.modal.boton.activar}">Activar Cliente</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/clientes.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+  // Mensajes internacionalizados para JavaScript
+  window.i18nMessages = {
+    buscarPlaceholder: /*[[#{clientes.buscar.placeholder}]]*/ 'Buscar cliente por nombre, correo o teléfono...',
+    filtroTodos: /*[[#{clientes.filtro.todos}]]*/ 'Todos los clientes',
+    filtroActivos: /*[[#{clientes.filtro.activos}]]*/ 'Solo activos',
+    filtroInactivos: /*[[#{clientes.filtro.inactivos}]]*/ 'Solo inactivos',
+    estadoActivo: /*[[#{clientes.estado.activo}]]*/ 'Activo',
+    estadoInactivo: /*[[#{clientes.estado.inactivo}]]*/ 'Inactivo',
+    telefonoNoRegistrado: /*[[#{clientes.telefono.no.registrado}]]*/ 'No registrado',
+    vacioTitulo: /*[[#{clientes.vacio.titulo}]]*/ 'No se encontraron clientes',
+    vacioDescripcion: /*[[#{clientes.vacio.descripcion}]]*/ 'No hay clientes que coincidan con los criterios de búsqueda actuales. Intenta ajustar los filtros o la búsqueda.',
+    exportarTooltip: /*[[#{clientes.tabla.exportar.tooltip}]]*/ 'Exportar datos',
+    verDetalles: /*[[#{clientes.accion.ver.detalles}]]*/ 'Ver detalles del cliente',
+    desactivarCliente: /*[[#{clientes.accion.desactivar}]]*/ 'Desactivar cliente',
+    activarCliente: /*[[#{clientes.accion.activar}]]*/ 'Activar cliente'
+  };
+</script>
+
+</body>
+</html>

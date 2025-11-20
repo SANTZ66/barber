@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{pagos.titulo}">Pago - Barber Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/cliente/pagos/pagos.css}">
+</head>
+<body>
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3" th:text="#{pagos.procesar}">Procesar Pago</h1>
+            <p class="lead" th:text="#{pagos.completa.detalles}">Completa los detalles de tu pago</p>
+            <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-dark" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-2">
+                <small th:text="#{pagos.carrito}">Carrito</small>
+                <small th:text="#{pagos.checkout}">Checkout</small>
+                <small class="fw-bold" th:text="#{pagos.pago}">Pago</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas -->
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="row">
+        <!-- Resumen de la orden -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0" th:text="#{pagos.resumen.orden}">Resumen de la orden</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong th:text="#{pagos.numero.orden}">Número de orden:</strong> <span th:text="${orden.numeroOrden}">ORD-20250520-ABC12</span></p>
+                    <p><strong th:text="#{pagos.fecha}">Fecha:</strong> <span th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">20/05/2025 13:45</span></p>
+
+                    <hr>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                            <tr>
+                                <th th:text="#{pagos.servicio}">Servicio</th>
+                                <th class="text-center" th:text="#{pagos.cantidad}">Cant.</th>
+                                <th class="text-end" th:text="#{pagos.subtotal}">Subtotal</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${orden.items}">
+                                <td th:text="${item.nombreServicio}">Corte de cabello</td>
+                                <td class="text-center" th:text="${item.cantidad}">1</td>
+                                <td class="text-end" th:text="${'$' + #numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')}">$25.000</td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <td colspan="2" class="text-end fw-bold" th:text="#{pagos.total}">Total:</td>
+                                <td class="text-end fw-bold" th:text="${'$' + #numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$25.000</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de pago -->
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0" th:text="#{pagos.informacion.pago}">Información de pago</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Método de pago -->
+                    <div class="mb-4">
+                        <label class="form-label" th:text="#{pagos.selecciona.metodo}">Selecciona un método de pago</label>
+
+                        <div class="payment-method-card selected" id="metodoPagoTransferencia">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <i class="bi bi-bank payment-icon"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1" th:text="#{pagos.transferencia.titulo}">Transferencia bancaria</h6>
+                                    <p class="mb-0 text-muted small" th:text="#{pagos.transferencia.descripcion}">Realiza una transferencia desde tu banco</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-method-card" id="metodoPagoEfectivo">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <i class="bi bi-cash payment-icon"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1" th:text="#{pagos.efectivo.titulo}">Pago en efectivo</h6>
+                                    <p class="mb-0 text-muted small" th:text="#{pagos.efectivo.descripcion}">Paga directamente en la barbería</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detalles de transferencia -->
+                    <div id="transferenciaDetails">
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading" th:text="#{pagos.transferencia.datos.titulo}">Datos para transferencia:</h6>
+                            <p class="mb-0" th:text="#{pagos.transferencia.banco}">Banco: Banco de Ejemplo</p>
+                            <p class="mb-0" th:text="#{pagos.transferencia.cuenta}">Cuenta: 123456789</p>
+                            <p class="mb-0" th:text="#{pagos.transferencia.titular}">Titular: Barber Shop S.A.</p>
+                            <p class="mb-0">
+                                <span th:text="#{pagos.transferencia.referencia}">Referencia:</span>
+                                <span th:text="${orden.numeroOrden}">ORD-20250520-ABC12</span>
+                            </p>
+                        </div>
+                        <p class="text-muted small">
+                            <span th:text="#{pagos.transferencia.comprobante}">Después de realizar la transferencia, envía el comprobante a</span>
+                            <a href="mailto:pagos@barbershop.com">pagos@barbershop.com</a>
+                        </p>
+
+                        <form th:action="@{/pagos/simular/{ordenId}(ordenId=${orden.id})}" method="post">
+                            <input type="hidden" name="metodoPago" value="TRANSFERENCIA">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-dark">
+                                    <i class="bi bi-check-circle-fill me-2"></i>
+                                    <span th:text="#{pagos.confirmar.reserva}">Confirmar reserva</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Detalles de pago en efectivo -->
+                    <div id="efectivoDetails" class="d-none">
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading" th:text="#{pagos.efectivo.info.titulo}">Pago en efectivo:</h6>
+                            <p class="mb-0" th:text="#{pagos.efectivo.info.descripcion}">Podrás pagar directamente en la barbería antes de recibir el servicio.</p>
+                            <p class="mb-0">
+                                <span th:text="#{pagos.efectivo.referencia}">Referencia de reserva:</span>
+                                <span th:text="${orden.numeroOrden}">ORD-20250520-ABC12</span>
+                            </p>
+                        </div>
+
+                        <form th:action="@{/pagos/simular/{ordenId}(ordenId=${orden.id})}" method="post">
+                            <input type="hidden" name="metodoPago" value="EFECTIVO">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-dark">
+                                    <i class="bi bi-check-circle-fill me-2"></i>
+                                    <span th:text="#{pagos.confirmar.reserva}">Confirmar reserva</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Botón para volver -->
+                    <div class="d-grid gap-2 mt-3">
+                        <a th:href="@{/ordenes/checkout}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            <span th:text="#{pagos.volver}">Volver</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/cliente/pagos/pagos.js}"></script>
+</body>
+</html>

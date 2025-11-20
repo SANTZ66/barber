@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{mis.ordenes.titulo}">Mis Órdenes - Barbería Elite</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/barbero/mis-ordenes.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- 🏠 CONTENIDO PRINCIPAL -->
+<div class="container-fluid main-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">
+                    <i class="bi bi-clipboard-data me-2"></i>
+                    <span th:text="#{mis.ordenes.encabezado}">Mis Órdenes de Servicio</span>
+                </h2>
+                <p class="page-subtitle" th:text="#{mis.ordenes.subtitulo}">Gestiona y supervisa todas tus órdenes de trabajo</p>
+            </div>
+            <div class="col-auto">
+                <div class="stats-badge">
+                    <i class="bi bi-graph-up"></i>
+                    <span th:text="${#lists.size(ordenes)}">0</span>
+                    <span th:text="#{mis.ordenes.stats.ordenes}">órdenes</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🚨 ALERTAS MEJORADAS -->
+    <div class="alert alert-success custom-alert success-alert" th:if="${mensajeExito}">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div class="alert alert-danger custom-alert error-alert" th:if="${mensajeError}">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${mensajeError}"></span>
+    </div>
+
+    <!-- 🔍 FILTROS MEJORADOS -->
+    <div class="filter-card">
+        <div class="filter-header">
+            <h5 class="filter-title">
+                <i class="bi bi-funnel me-2"></i><span th:text="#{mis.ordenes.filtros.titulo}">Filtrar Órdenes</span>
+            </h5>
+        </div>
+        <div class="filter-body">
+            <form th:action="@{/barbero/mis-ordenes}" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="fecha" class="form-label custom-label">
+                        <i class="bi bi-calendar3 me-1"></i><span th:text="#{mis.ordenes.filtros.fecha}">Fecha</span>
+                    </label>
+                    <input type="date" id="fecha" class="form-control custom-input"
+                           name="fecha" th:value="${fechaSeleccionada}">
+                </div>
+                <div class="col-md-4">
+                    <label for="estado" class="form-label custom-label">
+                        <i class="bi bi-flag me-1"></i><span th:text="#{mis.ordenes.filtros.estado}">Estado</span>
+                    </label>
+                    <select id="estado" class="form-select custom-select" name="estado">
+                        <option value="" th:text="#{mis.ordenes.filtros.todos.estados}">Todos los estados</option>
+                        <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}" th:text="#{mis.ordenes.estado.pendiente}">⏳ Pendiente</option>
+                        <option value="PAGADA" th:selected="${estado == 'PAGADA'}" th:text="#{mis.ordenes.estado.pagada}">💳 Pagada</option>
+                        <option value="COMPLETADA" th:selected="${estado == 'COMPLETADA'}" th:text="#{mis.ordenes.estado.completada}">✅ Completada</option>
+                        <option value="CANCELADA" th:selected="${estado == 'CANCELADA'}" th:text="#{mis.ordenes.estado.cancelada}">❌ Cancelada</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-search me-1"></i><span th:text="#{mis.ordenes.filtros.boton.filtrar}">Filtrar</span>
+                    </button>
+                    <a th:href="@{/barbero/mis-ordenes}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-clockwise me-1"></i><span th:text="#{mis.ordenes.filtros.boton.limpiar}">Limpiar</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 📊 TABLA DE ÓRDENES MEJORADA -->
+    <div class="orders-section">
+        <div th:if="${#lists.isEmpty(ordenes)}" class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+            <h4 th:text="#{mis.ordenes.vacio.titulo}">No hay órdenes disponibles</h4>
+            <p th:text="#{mis.ordenes.vacio.mensaje}">No tienes órdenes de servicio para los criterios seleccionados.</p>
+            <a th:href="@{/barbero/dashboard}" class="btn btn-primary-custom">
+                <i class="bi bi-arrow-left me-1"></i><span th:text="#{mis.ordenes.vacio.volver}">Volver al Dashboard</span>
+            </a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(ordenes)}" class="table-container">
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead class="table-header">
+                    <tr>
+                        <th><i class="bi bi-hash me-1"></i><span th:text="#{mis.ordenes.tabla.id}">ID</span></th>
+                        <th><i class="bi bi-calendar me-1"></i><span th:text="#{mis.ordenes.tabla.fecha}">Fecha</span></th>
+                        <th><i class="bi bi-clock me-1"></i><span th:text="#{mis.ordenes.tabla.hora}">Hora</span></th>
+                        <th><i class="bi bi-person me-1"></i><span th:text="#{mis.ordenes.tabla.cliente}">Cliente</span></th>
+                        <th><i class="bi bi-list-ul me-1"></i><span th:text="#{mis.ordenes.tabla.servicios}">Servicios</span></th>
+                        <th><i class="bi bi-currency-dollar me-1"></i><span th:text="#{mis.ordenes.tabla.total}">Total</span></th>
+                        <th><i class="bi bi-flag me-1"></i><span th:text="#{mis.ordenes.tabla.estado}">Estado</span></th>
+                        <th><i class="bi bi-gear me-1"></i><span th:text="#{mis.ordenes.tabla.acciones}">Acciones</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="orden : ${ordenes}" class="table-row">
+                        <td class="id-cell" th:text="${orden.id}"></td>
+                        <td th:text="${orden.cita != null ? #temporals.format(orden.cita.fecha, 'dd/MM/yyyy') : #temporals.format(orden.fechaCreacion, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${orden.cita != null ? #temporals.format(orden.cita.hora, 'HH:mm') : #temporals.format(orden.fechaCreacion, 'HH:mm')}"></td>
+                        <td>
+                            <div class="client-info">
+                                <i class="bi bi-person-circle me-2"></i>
+                                <span th:text="${orden.cliente.nombre}"></span>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-info-custom btn-sm" type="button"
+                                    data-bs-toggle="modal" th:data-bs-target="'#detallesModal' + ${orden.id}">
+                                <i class="bi bi-eye me-1"></i><span th:text="#{mis.ordenes.accion.ver.servicios}">Ver Servicios</span>
+                            </button>
+
+                            <!-- 🔍 MODAL MEJORADO -->
+                            <div class="modal fade" th:id="'detallesModal' + ${orden.id}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content custom-modal">
+                                        <div class="modal-header custom-modal-header">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-receipt me-2"></i>
+                                                <span th:text="#{mis.ordenes.modal.titulo}">Detalles de la Orden #</span><span th:text="${orden.id}"></span>
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body custom-modal-body">
+                                            <h6 class="services-title">
+                                                <i class="bi bi-scissors me-2"></i><span th:text="#{mis.ordenes.modal.servicios.titulo}">Servicios Solicitados:</span>
+                                            </h6>
+                                            <div class="services-list">
+                                                <div class="service-item" th:each="item : ${orden.items}">
+                                                    <div class="service-info">
+                                                        <h6 class="service-name" th:text="${item.servicio.nombre}"></h6>
+                                                        <p class="service-desc" th:text="${item.servicio.descripcion}"></p>
+                                                    </div>
+                                                    <div class="service-price">
+                                                        <span class="price-badge" th:text="${#numbers.formatCurrency(item.precioUnitario)}"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="total-section">
+                                                <div class="total-line">
+                                                    <span class="total-label" th:text="#{mis.ordenes.modal.total.label}">Total a Pagar:</span>
+                                                    <span class="total-amount" th:text="${#numbers.formatCurrency(orden.total)}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer custom-modal-footer">
+                                            <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">
+                                                <i class="bi bi-x-lg me-1"></i><span th:text="#{mis.ordenes.modal.cerrar}">Cerrar</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="price-display" th:text="${#numbers.formatCurrency(orden.total)}"></span>
+                        </td>
+                        <td>
+                            <th:block th:with="estadoStr=${orden.estado.toString()}">
+                                <span th:if="${estadoStr == 'PENDIENTE'}" class="status-badge status-pending">
+                                    <i class="bi bi-clock me-1"></i><span th:text="#{mis.ordenes.estado.simple.pendiente}">Pendiente</span>
+                                </span>
+                                <span th:if="${estadoStr == 'PAGADA'}" class="status-badge status-paid">
+                                    <i class="bi bi-credit-card me-1"></i><span th:text="#{mis.ordenes.estado.simple.pagada}">Pagada</span>
+                                </span>
+                                <span th:if="${estadoStr == 'COMPLETADA'}" class="status-badge status-completed">
+                                    <i class="bi bi-check-circle me-1"></i><span th:text="#{mis.ordenes.estado.simple.completada}">Completada</span>
+                                </span>
+                                <span th:if="${estadoStr == 'CANCELADA'}" class="status-badge status-cancelled">
+                                    <i class="bi bi-x-circle me-1"></i><span th:text="#{mis.ordenes.estado.simple.cancelada}">Cancelada</span>
+                                </span>
+                            </th:block>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <th:block th:with="estadoStr=${orden.estado.toString()}">
+                                    <!-- Iniciar servicio -->
+                                    <form th:if="${estadoStr == 'PENDIENTE'}"
+                                          th:action="@{/barbero/iniciar-servicio/{id}(id=${orden.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-start">
+                                            <i class="bi bi-play-fill me-1"></i><span th:text="#{mis.ordenes.accion.iniciar}">Iniciar</span>
+                                        </button>
+                                    </form>
+
+                                    <!-- Completar servicio -->
+                                    <form th:if="${estadoStr == 'PAGADA'}"
+                                          th:action="@{/barbero/completar-servicio/{id}(id=${orden.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-complete">
+                                            <i class="bi bi-check-lg me-1"></i><span th:text="#{mis.ordenes.accion.completar}">Completar</span>
+                                        </button>
+                                    </form>
+
+                                    <!-- Cancelar orden -->
+                                    <form th:if="${estadoStr != 'COMPLETADA' && estadoStr != 'CANCELADA'}"
+                                          th:action="@{/barbero/cancelar-orden/{id}(id=${orden.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-cancel"
+                                                th:onclick="|return confirm('#{mis.ordenes.accion.cancelar.confirmacion}')|">
+                                            <i class="bi bi-x-lg me-1"></i><span th:text="#{mis.ordenes.accion.cancelar}">Cancelar</span>
+                                        </button>
+                                    </form>
+                                </th:block>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔙 BOTÓN DE REGRESO -->
+    <div class="back-section">
+        <a th:href="@{/barbero/dashboard}" class="btn btn-back">
+            <i class="bi bi-arrow-left me-2"></i><span th:text="#{mis.ordenes.volver.dashboard}">Volver al Dashboard</span>
+        </a>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/barbero/mis-checkout.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+<script th:src="@{/js/registro.js}"></script>
+
+<script th:inline="javascript">
+    // Mensajes internacionalizados para JavaScript
+    window.i18nMessages = {
+        cancelarConfirmacion: /*[[#{mis.ordenes.accion.cancelar.confirmacion}]]*/ '¿Estás seguro de que deseas cancelar esta orden?'
+    };
+</script>
+</body>
+</html>

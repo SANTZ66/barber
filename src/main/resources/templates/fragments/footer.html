@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="footer">
+  <div class="footer-content">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Información de la empresa -->
+        <div class="footer-section">
+          <div class="footer-logo">
+            <h3 th:text="#{footer.empresa}">BarberShop Premium</h3>
+            <p class="footer-tagline" th:text="#{footer.tagline}">Estilo y elegancia en cada corte</p>
+          </div>
+          <p class="footer-description" th:text="#{footer.descripcion}">
+            Más de 10 años brindando servicios de barbería de alta calidad.
+            Nuestro equipo de profesionales está dedicado a ofrecerte la mejor experiencia.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-link" th:aria-label="#{footer.social.facebook}">
+              <i class="bi bi-facebook"></i>
+            </a>
+            <a href="#" class="social-link" th:aria-label="#{footer.social.instagram}">
+              <i class="bi bi-instagram"></i>
+            </a>
+            <a href="#" class="social-link" th:aria-label="#{footer.social.twitter}">
+              <i class="bi bi-twitter"></i>
+            </a>
+            <a href="#" class="social-link" th:aria-label="#{footer.social.whatsapp}">
+              <i class="bi bi-whatsapp"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Contacto -->
+        <div class="footer-section">
+          <h4 class="footer-title" th:text="#{footer.contacto}">Contacto</h4>
+          <div class="contact-info">
+            <div class="contact-item">
+              <i class="bi bi-telephone-fill"></i>
+              <div class="contact-details">
+                <span class="contact-label" th:text="#{footer.telefono}">Teléfono:</span>
+                <a href="tel:+1234567890" class="contact-value">+1 (234) 567-890</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <i class="bi bi-envelope-fill"></i>
+              <div class="contact-details">
+                <span class="contact-label" th:text="#{footer.email}">Email:</span>
+                <a href="mailto:info@barbershop.com" class="contact-value">info@barbershop.com</a>
+              </div>
+            </div>
+            <div class="contact-item">
+              <i class="bi bi-clock-fill"></i>
+              <div class="contact-details">
+                <span class="contact-label" th:text="#{footer.horarios}">Horarios:</span>
+                <span class="contact-value" th:text="#{footer.horarios.valor}">Lun - Sáb: 9:00 - 20:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dirección -->
+        <div class="footer-section">
+          <h4 class="footer-title" th:text="#{footer.direccion}">Dirección</h4>
+          <div class="address-info">
+            <div class="address-item">
+              <i class="bi bi-geo-alt-fill"></i>
+              <div class="address-details">
+                <span class="address-main">Av. Principal 123</span>
+                <span class="address-secondary">Centro, Ciudad</span>
+                <span class="address-secondary">CP 12345</span>
+              </div>
+            </div>
+            <div class="map-link">
+              <a href="https://maps.google.com" target="_blank" class="btn-map">
+                <i class="bi bi-map"></i>
+                <span th:text="#{footer.ver.mapa}">Ver en Google Maps</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Separador -->
+      <div class="footer-divider"></div>
+
+      <!-- Footer bottom -->
+      <div class="footer-bottom">
+        <div class="footer-bottom-content">
+          <div class="copyright">
+            <p>&copy; <span id="current-year">2024</span> <span th:text="#{footer.empresa}">BarberShop Premium</span>. <span th:text="#{footer.copyright}">Todos los derechos reservados.</span></p>
+          </div>
+          <div class="footer-bottom-links">
+            <a href="/privacy" class="footer-bottom-link" th:text="#{footer.privacidad}">Política de Privacidad</a>
+            <a href="/terms" class="footer-bottom-link" th:text="#{footer.terminos}">Términos de Servicio</a>
+          </div>
+          <div class="back-to-top" id="back-to-top" th:aria-label="#{footer.volver.arriba}">
+            <i class="bi bi-arrow-up"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elementos decorativos -->
+  <div class="footer-decoration">
+    <div class="decoration-line"></div>
+    <div class="decoration-dots">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

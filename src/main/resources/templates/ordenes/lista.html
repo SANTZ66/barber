@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{ordenes.titulo}">Mis Órdenes - Barber Shop</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- CSS Personalizado -->
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+  <link rel="stylesheet" th:href="@{/cliente/ordenes/lista.css}">
+</head>
+<body class="ordenes-body">
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Contenedor Principal -->
+<main class="ordenes-container">
+  <div class="container">
+    <!-- Header de la página -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="header-icon">
+            <i class="fas fa-receipt"></i>
+          </div>
+          <div class="header-text">
+            <h1 th:text="#{ordenes.mis.ordenes}">Mis Órdenes</h1>
+            <p th:text="#{ordenes.historial.completo}">Historial completo de tus servicios y reservas</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a th:href="@{/servicios}" class="btn-new-order">
+            <i class="fas fa-plus"></i>
+            <span th:text="#{ordenes.nueva.orden}">Nueva Orden</span>
+          </a>
+          <a th:href="@{/home}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span th:text="#{ordenes.volver}">Volver</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div class="header-breadcrumb">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a th:href="@{/dashboard}">
+                <i class="fas fa-home"></i>
+                <span th:text="#{ordenes.dashboard}">Dashboard</span>
+              </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="#{ordenes.breadcrumb.mis.ordenes}">
+              Mis Órdenes
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Estadísticas por Estado -->
+    <div class="stats-container">
+      <div class="row">
+        <div class="col-md-3 col-sm-6">
+          <div class="stat-card stat-total">
+            <div class="stat-icon">
+              <i class="fas fa-receipt"></i>
+            </div>
+            <div class="stat-content">
+              <h3 id="totalOrdenes" th:text="${ordenes.size()}">0</h3>
+              <p th:text="#{ordenes.stats.total}">Total Órdenes</p>
+              <small class="stat-subtitle" th:text="#{ordenes.stats.todas.ordenes}">Todas las órdenes</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="stat-card stat-pending">
+            <div class="stat-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+              <h3 id="pendientesCount">0</h3>
+              <p th:text="#{ordenes.stats.pendientes}">Pendientes</p>
+              <small class="stat-subtitle" th:text="#{ordenes.stats.por.procesar}">Por procesar</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="stat-card stat-paid">
+            <div class="stat-icon">
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="stat-content">
+              <h3 id="pagadasCount">0</h3>
+              <p th:text="#{ordenes.stats.pagadas}">Pagadas</p>
+              <small class="stat-subtitle" th:text="#{ordenes.stats.confirmadas}">Confirmadas</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="stat-card stat-completed">
+            <div class="stat-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+              <h3 id="completadasCount">0</h3>
+              <p th:text="#{ordenes.stats.completadas}">Completadas</p>
+              <small class="stat-subtitle" th:text="#{ordenes.stats.finalizadas}">Finalizadas</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros por Estado -->
+    <div class="filters-container">
+      <div class="filters-card">
+        <div class="filters-header">
+          <div class="filters-title">
+            <i class="fas fa-filter"></i>
+            <span th:text="#{ordenes.filtrar.estado}">Filtrar por Estado</span>
+          </div>
+          <div class="filters-info">
+            <span id="filteredCount">
+              <span th:text="#{ordenes.mostrando}">Mostrando</span>
+              <span id="ordenesVisibles" th:text="${ordenes.size()}">0</span>
+              <span th:text="#{ordenes.de}">de</span>
+              <span id="ordenesTotal" th:text="${ordenes.size()}">0</span>
+              <span th:text="#{ordenes.ordenes}">órdenes</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="filters-content">
+          <div class="filters-row">
+            <!-- Filtros por Estado -->
+            <div class="status-filters-section">
+              <div class="status-filter-group">
+                <button type="button" class="btn-status-filter active" data-status="TODOS">
+                  <i class="fas fa-list"></i>
+                  <span th:text="#{ordenes.filtros.todas}">Todas</span>
+                  <span class="filter-count" id="count-TODOS">0</span>
+                </button>
+                <button type="button" class="btn-status-filter" data-status="PENDIENTE">
+                  <i class="fas fa-clock"></i>
+                  <span th:text="#{ordenes.filtros.pendientes}">Pendientes</span>
+                  <span class="filter-count" id="count-PENDIENTE">0</span>
+                </button>
+                <button type="button" class="btn-status-filter" data-status="PAGADA">
+                  <i class="fas fa-credit-card"></i>
+                  <span th:text="#{ordenes.filtros.pagadas}">Pagadas</span>
+                  <span class="filter-count" id="count-PAGADA">0</span>
+                </button>
+                <button type="button" class="btn-status-filter" data-status="COMPLETADA">
+                  <i class="fas fa-check-circle"></i>
+                  <span th:text="#{ordenes.filtros.completadas}">Completadas</span>
+                  <span class="filter-count" id="count-COMPLETADA">0</span>
+                </button>
+                <button type="button" class="btn-status-filter" data-status="CANCELADA">
+                  <i class="fas fa-times-circle"></i>
+                  <span th:text="#{ordenes.filtros.canceladas}">Canceladas</span>
+                  <span class="filter-count" id="count-CANCELADA">0</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Acciones de Filtro -->
+            <div class="filter-actions-section">
+              <button type="button" class="btn-filter-clear" id="limpiarFiltros">
+                <i class="fas fa-refresh"></i>
+                <span th:text="#{ordenes.mostrar.todas}">Mostrar Todas</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de Órdenes -->
+    <div class="ordenes-list-container">
+      <div class="ordenes-card">
+        <div class="card-header">
+          <h3>
+            <i class="fas fa-list"></i>
+            <span th:text="#{ordenes.lista.titulo}">Lista de Órdenes</span>
+            <span class="current-filter-label" id="currentFilterLabel" th:text="#{ordenes.todas.ordenes}">- Todas las órdenes</span>
+          </h3>
+          <div class="view-controls">
+            <div class="view-toggle">
+              <button class="view-btn active" data-view="table">
+                <i class="fas fa-table"></i>
+                <span th:text="#{ordenes.vista.tabla}">Tabla</span>
+              </button>
+              <button class="view-btn" data-view="cards">
+                <i class="fas fa-th-large"></i>
+                <span th:text="#{ordenes.vista.tarjetas}">Tarjetas</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista de Tabla -->
+        <div class="table-container" id="table-view">
+          <div class="table-responsive">
+            <table class="ordenes-table">
+              <thead>
+              <tr>
+                <th><i class="fas fa-hashtag"></i> <span th:text="#{ordenes.tabla.numero}">Número de Orden</span></th>
+                <th><i class="fas fa-calendar"></i> <span th:text="#{ordenes.tabla.fecha}">Fecha</span></th>
+                <th><i class="fas fa-dollar-sign"></i> <span th:text="#{ordenes.tabla.total}">Total</span></th>
+                <th><i class="fas fa-info-circle"></i> <span th:text="#{ordenes.tabla.estado}">Estado</span></th>
+                <th><i class="fas fa-cogs"></i> <span th:text="#{ordenes.tabla.acciones}">Acciones</span></th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="orden : ${ordenes}"
+                  class="orden-row"
+                  th:attr="data-estado=${orden.estado}">
+                <td>
+                  <div class="orden-number">
+                    <a th:href="@{/ordenes/{id}(id=${orden.id})}" class="order-link">
+                      <i class="fas fa-external-link-alt"></i>
+                      <span th:text="${orden.numeroOrden}">ORD-20250523-AAA43</span>
+                    </a>
+                  </div>
+                </td>
+                <td>
+                  <div class="orden-date">
+                    <span class="date" th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy')}">23/05/2025</span>
+                    <span class="time" th:text="${#temporals.format(orden.fechaCreacion, 'HH:mm')}">20:23</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="orden-total" th:text="'$' + ${#numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                </td>
+                <td>
+          <span class="status-badge"
+                th:classappend="${orden.estado == 'PENDIENTE' ? 'status-pending' :
+                               orden.estado == 'PAGADA' ? 'status-paid' :
+                               orden.estado == 'COMPLETADA' ? 'status-completed' :
+                               orden.estado == 'CANCELADA' ? 'status-cancelled' :
+                               'status-unknown'}"
+                th:text="${orden.estado == 'PENDIENTE' ? #messages.msg('ordenes.estado.pendiente') :
+                         orden.estado == 'PAGADA' ? #messages.msg('ordenes.estado.pagada') :
+                         orden.estado == 'COMPLETADA' ? #messages.msg('ordenes.estado.completada') :
+                         orden.estado == 'CANCELADA' ? #messages.msg('ordenes.estado.cancelada') :
+                         orden.estado}">PAGADA</span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <a th:href="@{/ordenes/{id}(id=${orden.id})}"
+                       class="btn-action btn-view"
+                       th:title="#{ordenes.accion.ver.detalles}">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                    <button th:if="${orden.estado == 'PENDIENTE'}"
+                            class="btn-action btn-cancel"
+                            th:title="#{ordenes.accion.cancelar.orden}"
+                            th:onclick="'cancelarOrden(' + ${orden.id} + ')'">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Vista de Tarjetas -->
+        <div class="cards-container d-none" id="cards-view">
+          <div class="row">
+            <div class="col-lg-6 col-xl-4" th:each="orden : ${ordenes}">
+              <div class="orden-card" th:attr="data-estado=${orden.estado}">
+                <div class="orden-card-header">
+                  <div class="orden-info">
+                    <h5 th:text="${orden.numeroOrden}">ORD-20250523-AAA43</h5>
+                    <p th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">23/05/2025 20:23</p>
+                  </div>
+                  <div class="orden-status">
+            <span class="status-badge"
+                  th:classappend="${orden.estado == 'PENDIENTE' ? 'status-pending' :
+                                 orden.estado == 'PAGADA' ? 'status-paid' :
+                                 orden.estado == 'COMPLETADA' ? 'status-completed' :
+                                 orden.estado == 'CANCELADA' ? 'status-cancelled' :
+                                 'status-unknown'}"
+                  th:text="${orden.estado == 'PENDIENTE' ? #messages.msg('ordenes.estado.pendiente') :
+                           orden.estado == 'PAGADA' ? #messages.msg('ordenes.estado.pagada') :
+                           orden.estado == 'COMPLETADA' ? #messages.msg('ordenes.estado.completada') :
+                           orden.estado == 'CANCELADA' ? #messages.msg('ordenes.estado.cancelada') :
+                           orden.estado}">PAGADA</span>
+                  </div>
+                </div>
+                <div class="orden-card-body">
+                  <div class="orden-total">
+                    <span class="total-label" th:text="#{ordenes.tarjeta.total}">Total:</span>
+                    <span class="total-amount" th:text="'$' + ${#numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                  </div>
+                </div>
+                <div class="orden-card-footer">
+                  <a th:href="@{/ordenes/{id}(id=${orden.id})}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i>
+                    <span th:text="#{ordenes.tarjeta.ver.detalles}">Ver Detalles</span>
+                  </a>
+                  <button th:if="${orden.estado == 'PENDIENTE'}"
+                          class="btn btn-outline-danger btn-sm"
+                          th:onclick="'cancelarOrden(' + ${orden.id} + ')'">
+                    <i class="fas fa-times"></i>
+                    <span th:text="#{ordenes.tarjeta.cancelar}">Cancelar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado vacío -->
+        <div class="empty-state" id="empty-state" style="display: none;">
+          <div class="empty-state-content">
+            <div class="empty-icon">
+              <i class="fas fa-search"></i>
+            </div>
+            <h3 id="empty-title" th:text="#{ordenes.vacio.no.hay.ordenes}">No hay órdenes con este estado</h3>
+            <p id="empty-message" th:text="#{ordenes.vacio.intenta.otro.filtro}">Intenta seleccionar otro filtro para ver más órdenes.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" onclick="mostrarTodasLasOrdenes()">
+                <i class="fas fa-list"></i>
+                <span th:text="#{ordenes.vacio.ver.todas}">Ver Todas las Órdenes</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado vacío general -->
+        <div th:if="${ordenes.empty}" class="empty-state">
+          <div class="empty-state-content">
+            <div class="empty-icon">
+              <i class="fas fa-receipt"></i>
+            </div>
+            <h3 th:text="#{ordenes.vacio.sin.ordenes}">No tienes órdenes aún</h3>
+            <p th:text="#{ordenes.vacio.primera.reserva}">Cuando realices tu primera reserva o compra, aparecerá aquí tu historial completo.</p>
+            <div class="empty-actions">
+              <a th:href="@{/servicios}" class="btn btn-primary">
+                <i class="fas fa-scissors"></i>
+                <span th:text="#{ordenes.vacio.explorar.servicios}">Explorar Servicios</span>
+              </a>
+              <a th:href="@{/citas/nueva}" class="btn btn-outline-primary">
+                <i class="fas fa-calendar-plus"></i>
+                <span th:text="#{ordenes.vacio.agendar.cita}">Agendar Cita</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript personalizado -->
+<script th:src="@{/cliente/ordenes/lista.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+</body>
+</html>

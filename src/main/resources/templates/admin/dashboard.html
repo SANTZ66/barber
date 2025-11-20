@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{dashboard.admin.titulo}">Panel de Administrador - Barber Shop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/admin/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<div class="main-wrapper">
+  <div class="container-fluid">
+    <!-- Header del dashboard -->
+    <div class="dashboard-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="dashboard-title">
+            <i class="fas fa-crown"></i>
+            <span th:text="#{dashboard.admin.encabezado}">Panel de Administración</span>
+          </h1>
+          <p class="dashboard-subtitle" th:text="#{dashboard.admin.subtitulo}">Control total del sistema y gestión de la barbería</p>
+        </div>
+        <div class="header-stats">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="horaActual">--:--</span>
+              <span class="stat-label" th:text="#{dashboard.admin.hora.actual}">Hora actual</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" sec:authentication="name">Admin</span>
+              <span class="stat-label" th:text="#{dashboard.admin.administrador}">Administrador</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estadísticas principales -->
+    <div class="stats-grid">
+      <div class="stat-item total-orders">
+        <div class="stat-background">
+          <i class="fas fa-receipt"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-header">
+            <div class="stat-icon-main">
+              <i class="fas fa-receipt"></i>
+            </div>
+            <div class="stat-badge">
+              <span class="badge-text" th:text="#{dashboard.admin.badge.total}">Total</span>
+            </div>
+          </div>
+          <div class="stat-body">
+            <h3 class="stat-number" th:text="${totalOrdenes}">0</h3>
+            <p class="stat-title" th:text="#{dashboard.admin.stats.total.ordenes}">Total de Órdenes</p>
+            <div class="stat-description">
+              <span th:text="#{dashboard.admin.stats.total.ordenes.descripcion}">Órdenes procesadas en el sistema</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-item total-barbers">
+        <div class="stat-background">
+          <i class="fas fa-cut"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-header">
+            <div class="stat-icon-main">
+              <i class="fas fa-cut"></i>
+            </div>
+            <div class="stat-badge">
+              <span class="badge-text" th:text="#{dashboard.admin.badge.equipo}">Equipo</span>
+            </div>
+          </div>
+          <div class="stat-body">
+            <h3 class="stat-number" th:text="${totalBarberos}">0</h3>
+            <p class="stat-title" th:text="#{dashboard.admin.stats.total.barberos}">Barberos Activos</p>
+            <div class="stat-description">
+              <span th:text="#{dashboard.admin.stats.total.barberos.descripcion}">Profesionales registrados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-item total-clients">
+        <div class="stat-background">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-header">
+            <div class="stat-icon-main">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-badge">
+              <span class="badge-text" th:text="#{dashboard.admin.badge.base}">Base</span>
+            </div>
+          </div>
+          <div class="stat-body">
+            <h3 class="stat-number" th:text="${totalClientes}">0</h3>
+            <p class="stat-title" th:text="#{dashboard.admin.stats.total.clientes}">Clientes Registrados</p>
+            <div class="stat-description">
+              <span th:text="#{dashboard.admin.stats.total.clientes.descripcion}">Base de datos de clientes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-item orders-today">
+        <div class="stat-background">
+          <i class="fas fa-calendar-day"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-header">
+            <div class="stat-icon-main">
+              <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-badge">
+              <span class="badge-text" th:text="#{dashboard.admin.badge.hoy}">Hoy</span>
+            </div>
+          </div>
+          <div class="stat-body">
+            <h3 class="stat-number" th:text="${ordenesHoy}">0</h3>
+            <p class="stat-title" th:text="#{dashboard.admin.stats.ordenes.hoy}">Órdenes de Hoy</p>
+            <div class="stat-description">
+              <span th:text="#{dashboard.admin.stats.ordenes.hoy.descripcion}">Servicios programados hoy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gestión principal -->
+    <div class="management-section">
+      <div class="section-header">
+        <h3 class="section-title">
+          <i class="fas fa-cogs"></i>
+          <span th:text="#{dashboard.admin.gestion.titulo}">Gestión Principal</span>
+        </h3>
+        <p class="section-subtitle" th:text="#{dashboard.admin.gestion.subtitulo}">Administra los componentes principales del sistema</p>
+      </div>
+
+      <div class="management-grid">
+        <!-- Gestión de Órdenes -->
+        <div class="management-card orders-management">
+          <div class="card-background">
+            <i class="fas fa-receipt"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-icon orders-icon">
+                <i class="fas fa-receipt"></i>
+              </div>
+              <div class="card-badge">
+                <span class="badge-text" th:text="#{dashboard.admin.ordenes.badge}">Órdenes</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title" th:text="#{dashboard.admin.ordenes.titulo}">Gestionar Órdenes</h3>
+              <p class="card-description" th:text="#{dashboard.admin.ordenes.descripcion}">
+                Administra las órdenes y citas asociadas de los clientes.
+                Control completo del flujo de servicios.
+              </p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="fas fa-search"></i>
+                  <span th:text="#{dashboard.admin.ordenes.feature.busqueda}">Búsqueda avanzada</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-edit"></i>
+                  <span th:text="#{dashboard.admin.ordenes.feature.edicion}">Edición completa</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-chart-line"></i>
+                  <span th:text="#{dashboard.admin.ordenes.feature.reportes}">Reportes detallados</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a th:href="@{/admin/ordenes}" class="btn-card btn-primary">
+                <i class="fas fa-arrow-right"></i>
+                <span th:text="#{dashboard.admin.ordenes.boton}">Gestionar Órdenes</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestión de Servicios -->
+        <div class="management-card services-management">
+          <div class="card-background">
+            <i class="fas fa-cut"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-icon services-icon">
+                <i class="fas fa-cut"></i>
+              </div>
+              <div class="card-badge">
+                <span class="badge-text" th:text="#{dashboard.admin.servicios.badge}">Servicios</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title" th:text="#{dashboard.admin.servicios.titulo}">Gestionar Servicios</h3>
+              <p class="card-description" th:text="#{dashboard.admin.servicios.descripcion}">
+                Administra los servicios ofrecidos en la barbería.
+                Precios, descripciones y disponibilidad.
+              </p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="fas fa-plus"></i>
+                  <span th:text="#{dashboard.admin.servicios.feature.agregar}">Agregar servicios</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-dollar-sign"></i>
+                  <span th:text="#{dashboard.admin.servicios.feature.precios}">Gestión de precios</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-clock"></i>
+                  <span th:text="#{dashboard.admin.servicios.feature.tiempo}">Control de tiempo</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a th:href="@{/admin/servicios}" class="btn-card btn-success">
+                <i class="fas fa-arrow-right"></i>
+                <span th:text="#{dashboard.admin.servicios.boton}">Gestionar Servicios</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestión de Barberos -->
+        <div class="management-card barbers-management">
+          <div class="card-background">
+            <i class="fas fa-user-tie"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-icon barbers-icon">
+                <i class="fas fa-user-tie"></i>
+              </div>
+              <div class="card-badge">
+                <span class="badge-text" th:text="#{dashboard.admin.barberos.badge}">Barberos</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title" th:text="#{dashboard.admin.barberos.titulo}">Gestionar Barberos</h3>
+              <p class="card-description" th:text="#{dashboard.admin.barberos.descripcion}">
+                Administra el equipo de barberos profesionales.
+                Perfiles, especialidades y horarios de trabajo.
+              </p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="fas fa-user-plus"></i>
+                  <span th:text="#{dashboard.admin.barberos.feature.agregar}">Agregar barberos</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-star"></i>
+                  <span th:text="#{dashboard.admin.barberos.feature.especialidades}">Especialidades</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-calendar-alt"></i>
+                  <span th:text="#{dashboard.admin.barberos.feature.horarios}">Horarios</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a th:href="@{/admin/barberos}" class="btn-card btn-warning">
+                <i class="fas fa-arrow-right"></i>
+                <span th:text="#{dashboard.admin.barberos.boton}">Gestionar Barberos</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestión de Clientes -->
+        <div class="management-card clients-management">
+          <div class="card-background">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="card-content">
+            <div class="card-header">
+              <div class="card-icon clients-icon">
+                <i class="fas fa-users"></i>
+              </div>
+              <div class="card-badge">
+                <span class="badge-text" th:text="#{dashboard.admin.clientes.badge}">Clientes</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title" th:text="#{dashboard.admin.clientes.titulo}">Gestionar Clientes</h3>
+              <p class="card-description" th:text="#{dashboard.admin.clientes.descripcion}">
+                Administra los clientes del sistema.
+                Información de contacto y historial de servicios.
+              </p>
+              <div class="card-features">
+                <div class="feature-item">
+                  <i class="fas fa-user-plus"></i>
+                  <span th:text="#{dashboard.admin.clientes.feature.registro}">Registro de clientes</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-history"></i>
+                  <span th:text="#{dashboard.admin.clientes.feature.historial}">Historial completo</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-phone"></i>
+                  <span th:text="#{dashboard.admin.clientes.feature.contacto}">Datos de contacto</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a th:href="@{/admin/clientes}" class="btn-card btn-info">
+                <i class="fas fa-arrow-right"></i>
+                <span th:text="#{dashboard.admin.clientes.boton}">Gestionar Clientes</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información del sistema -->
+    <div class="system-info-section">
+      <div class="info-card">
+        <div class="info-header">
+          <i class="fas fa-info-circle"></i>
+          <h4 th:text="#{dashboard.admin.sistema.titulo}">Estado del Sistema</h4>
+        </div>
+        <div class="info-content">
+          <div class="system-status">
+            <div class="status-item">
+              <div class="status-indicator active"></div>
+              <span th:text="#{dashboard.admin.sistema.operativo}">Sistema operativo</span>
+            </div>
+            <div class="status-item">
+              <div class="status-indicator active"></div>
+              <span th:text="#{dashboard.admin.sistema.base.datos}">Base de datos conectada</span>
+            </div>
+            <div class="status-item">
+              <div class="status-indicator active"></div>
+              <span th:text="#{dashboard.admin.sistema.servicios}">Servicios activos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/dashboard.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+  // Mensajes internacionalizados para JavaScript
+  window.i18nMessages = {
+    horaActual: /*[[#{dashboard.admin.hora.actual}]]*/ 'Hora actual',
+    sistemaOperativo: /*[[#{dashboard.admin.sistema.operativo}]]*/ 'Sistema operativo',
+    baseDatosConectada: /*[[#{dashboard.admin.sistema.base.datos}]]*/ 'Base de datos conectada',
+    serviciosActivos: /*[[#{dashboard.admin.sistema.servicios}]]*/ 'Servicios activos'
+  };
+</script>
+</body>
+</html>
+

@@ -1,0 +1,365 @@
+/* ===== SERVICIOS STYLES ===== */
+:root {
+    --primary-color: #0a0a0a;
+    --secondary-color: #d4af37;
+    --accent-color: #1a1a1a;
+    --light-color: #f5f5f5;
+    --dark-color: #0a0a0a;
+    --success-color: #4caf50;
+    --danger-color: #f44336;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #0a0a0a;
+    color: #fff;
+    position: relative;
+}
+
+/* Header */
+.page-header {
+    background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    color: white;
+    padding: 3rem 0;
+    border-radius: 0 0 30px 30px;
+    margin-bottom: 3rem;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    margin-top: 76px; /* Ajustar según la altura del navbar */
+}
+
+.page-header h1 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+    color: var(--secondary-color);
+}
+
+.page-header p {
+    opacity: 0.9;
+    font-weight: 300;
+    font-size: 1.2rem;
+}
+
+/* Botones */
+.btn-primary-custom {
+    background-color: var(--secondary-color);
+    border: none;
+    color: #000;
+    padding: 0.6rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+}
+
+.btn-primary-custom:hover {
+    background-color: #b8941f;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(212, 175, 55, 0.4);
+}
+
+.btn-outline-custom {
+    border: 2px solid var(--secondary-color);
+    color: var(--secondary-color);
+    padding: 0.6rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background-color: transparent;
+}
+
+.btn-outline-custom:hover {
+    background-color: var(--secondary-color);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+}
+
+/* Filtros por categoría */
+.category-filters {
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(20, 20, 20, 0.8);
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.filter-btn {
+    border-radius: 12px;
+    padding: 0.5rem 1.2rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    text-decoration: none;
+}
+
+.filter-btn.active {
+    background-color: var(--secondary-color);
+    color: #000;
+    box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+}
+
+.filter-btn:not(.active) {
+    background-color: rgba(30, 30, 30, 0.9);
+    color: #fff;
+}
+
+.filter-btn:not(.active):hover {
+    background-color: rgba(212, 175, 55, 0.1);
+    color: var(--secondary-color);
+    transform: translateY(-2px);
+}
+
+/* Tarjetas de servicios */
+.service-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: rgba(20, 20, 20, 0.8);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    height: 100%;
+    transform: translateY(0);
+    border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.service-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    border-color: rgba(212, 175, 55, 0.3);
+    background: rgba(30, 30, 30, 0.9);
+}
+
+.card-img-container {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+    background-color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.card-img-container img {
+    transition: transform 0.5s ease;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    width: auto;
+    height: auto;
+}
+
+.service-card:hover .card-img-container img {
+    transform: scale(1.05);
+}
+
+.card-category {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: #d4af37;
+    color: #000;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 10;
+}
+
+.service-card .card-body {
+    padding: 1.5rem;
+}
+
+.service-card .card-title {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #fff;
+}
+
+.service-card .card-text {
+    color: #ccc;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.service-card .price-duration {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.service-card .price {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #d4af37;
+}
+
+.service-card .duration {
+    background-color: rgba(212, 175, 55, 0.1);
+    color: #d4af37;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.service-card .card-footer {
+    background-color: transparent;
+    border-top: 1px solid rgba(212, 175, 55, 0.1);
+    padding: 1rem 1.5rem;
+}
+
+.add-to-cart-btn {
+    width: 100%;
+    border-radius: 12px;
+    padding: 0.8rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.add-to-cart-btn.btn-add {
+    background-color: #d4af37;
+    color: #000;
+    border: none;
+}
+
+.add-to-cart-btn.btn-add:hover {
+    background-color: #b8941f;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}
+
+.add-to-cart-btn.btn-added {
+    background-color: #4caf50;
+    color: white;
+    border: none;
+}
+
+.add-to-cart-btn.btn-login {
+    background-color: transparent;
+    border: 2px solid #d4af37;
+    color: #d4af37;
+}
+
+.add-to-cart-btn.btn-login:hover {
+    background-color: #d4af37;
+    color: #000;
+    transform: translateY(-2px);
+}
+
+/* Efecto ripple para botones */
+.add-to-cart-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.add-to-cart-btn:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* Alertas personalizadas */
+.custom-alert {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    animation: fadeInDown 0.5s ease;
+}
+
+.custom-alert.alert-success {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: #4caf50;
+    border-left: 4px solid var(--success-color);
+}
+
+.custom-alert.alert-danger {
+    background-color: rgba(244, 67, 54, 0.1);
+    color: #f44336;
+    border-left: 4px solid var(--danger-color);
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease;
+}
+
+/* Mensaje sin servicios */
+.no-services {
+    text-align: center;
+    padding: 3rem;
+    background-color: rgba(20, 20, 20, 0.8);
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    animation: fadeInUp 0.6s ease;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.no-services i {
+    font-size: 4rem;
+    color: #d4af37;
+    margin-bottom: 1rem;
+}
+
+.no-services p {
+    font-size: 1.2rem;
+    color: #ccc;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        padding: 2rem 0;
+        text-align: center;
+        margin-top: 66px; /* Ajustar para móviles */
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+    }
+
+    .cart-actions {
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+}

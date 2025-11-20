@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error del servidor - Barber App</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-gold: #D4AF37;
+            --primary-gold-dark: #B8941F;
+            --primary-gold-light: #E6C55A;
+            --dark-bg: #1a1a1a;
+            --light-gray: #2d2d2d;
+            --white: #ffffff;
+            --text-light: #f8f9fa;
+            --text-muted: #adb5bd;
+            --success-green: #28a745;
+            --danger-red: #dc3545;
+            --warning-orange: #fd7e14;
+            --info-blue: #17a2b8;
+            --card-bg: #2d2d2d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--light-gray) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-light);
+        }
+
+        .error-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-card {
+            background: var(--card-bg);
+            border: 2px solid var(--primary-gold);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2);
+            padding: 3rem;
+            text-align: center;
+            max-width: 600px;
+            margin: 2rem;
+        }
+
+        .error-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-gold);
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .error-code {
+            font-size: 6rem;
+            font-weight: bold;
+            color: var(--primary-gold);
+            margin: 0;
+            line-height: 1;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        }
+
+        .error-title {
+            font-size: 2rem;
+            color: var(--text-light);
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+
+        .error-description {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .btn-group-custom {
+            gap: 1rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(45deg, var(--primary-gold), var(--primary-gold-light));
+            color: var(--dark-bg);
+            border-color: var(--primary-gold);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.4);
+            color: var(--dark-bg);
+            background: var(--primary-gold-light);
+        }
+
+        .btn-secondary-custom {
+            background: transparent;
+            color: var(--text-light);
+            border-color: var(--text-muted);
+        }
+
+        .btn-secondary-custom:hover {
+            background: var(--light-gray);
+            transform: translateY(-2px);
+            color: var(--primary-gold);
+            border-color: var(--primary-gold);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-gold);
+            border-color: var(--primary-gold);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-gold);
+            color: var(--dark-bg);
+        }
+
+        .btn-outline-secondary {
+            color: var(--text-muted);
+            border-color: var(--text-muted);
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: var(--text-muted);
+            color: var(--dark-bg);
+        }
+
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            border-color: var(--danger-red);
+            color: var(--text-light);
+        }
+
+        .bg-light {
+            background-color: var(--light-gray) !important;
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        @media (max-width: 768px) {
+            .error-card {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            .error-code {
+                font-size: 4rem;
+            }
+
+            .error-title {
+                font-size: 1.5rem;
+            }
+
+            .btn-group-custom {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <div class="error-card">
+        <i class="fas fa-tools error-icon"></i>
+        <h1 class="error-code">500</h1>
+        <h2 class="error-title">Error Interno del Servidor</h2>
+        <p class="error-description">
+            ¡Ups! Algo salió mal en nuestro servidor.
+            <br>Nuestro equipo técnico ha sido notificado y está trabajando para solucionarlo.
+        </p>
+
+        <!-- Mensaje de disculpa -->
+        <div class="alert alert-danger mt-4" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <strong>Disculpa las molestias.</strong>
+            Intenta nuevamente en unos minutos.
+        </div>
+
+        <!-- Sugerencias -->
+        <div class="mt-4">
+            <h6 class="text-muted">Mientras tanto, puedes:</h6>
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                <button onclick="location.reload()" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-sync-alt me-1"></i>Recargar página
+                </button>
+                <a href="/servicios" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-cut me-1"></i>Ver servicios
+                </a>
+            </div>
+        </div>
+
+        <!-- Botones de navegación -->
+        <div class="btn-group-custom mt-4">
+            <a href="/" class="btn btn-custom btn-primary-custom">
+                <i class="fas fa-home me-2"></i>Ir al Inicio
+            </a>
+            <button onclick="history.back()" class="btn btn-custom btn-secondary-custom">
+                <i class="fas fa-arrow-left me-2"></i>Volver Atrás
+            </button>
+        </div>
+
+        <!-- Información adicional (solo en desarrollo) -->
+        <div th:if="${timestamp}" class="mt-4 p-3 bg-light rounded">
+            <small class="text-muted">
+                <strong>Timestamp:</strong> <span th:text="${timestamp}"></span><br>
+                <strong>Path:</strong> <span th:text="${path}"></span>
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

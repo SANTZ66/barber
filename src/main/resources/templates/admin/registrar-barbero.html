@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{registrar.barbero.titulo}">Registrar Barbero - Barber Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/admin/registrar-barbero.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<div class="main-wrapper">
+    <div class="container-fluid">
+        <!-- Header de la página -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <h1 class="page-title">
+                        <i class="fas fa-user-plus"></i>
+                        <span th:text="#{registrar.barbero.encabezado}">Registrar Nuevo Barbero</span>
+                    </h1>
+                    <p class="page-subtitle" th:text="#{registrar.barbero.subtitulo}">Agrega un nuevo barbero profesional a tu equipo</p>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/admin/lista-barberos}" class="btn btn-secondary btn-action">
+                        <i class="fas fa-arrow-left"></i>
+                        <span th:text="#{registrar.barbero.volver.lista}">Volver a Lista</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div th:if="${mensajeExito}" class="alert alert-success alert-custom fade show" role="alert">
+            <div class="alert-content">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${mensajeExito}"></span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-custom fade show" role="alert">
+            <div class="alert-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span th:text="${error}"></span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${errorCorreo}" class="alert alert-danger alert-custom fade show" role="alert">
+            <div class="alert-content">
+                <i class="fas fa-envelope"></i>
+                <span th:text="${errorCorreo}"></span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Tarjeta del formulario -->
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-10">
+                <div class="form-card">
+                    <div class="card-header">
+                        <div class="card-header-content">
+                            <div class="card-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="card-info">
+                                <h3 class="card-title" th:text="#{registrar.barbero.card.titulo}">Información del Barbero</h3>
+                                <p class="card-subtitle" th:text="#{registrar.barbero.card.subtitulo}">Complete los datos del nuevo barbero profesional</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <form th:action="@{/admin/registrar-barbero}"
+                              th:object="${barberoDTO}"
+                              method="post"
+                              enctype="multipart/form-data"
+                              class="barbero-form">
+
+                            <!-- Sección de imagen de perfil -->
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <h4 class="section-title">
+                                        <i class="fas fa-camera"></i>
+                                        <span th:text="#{registrar.barbero.foto.titulo}">Foto de Perfil</span>
+                                    </h4>
+                                    <p class="section-subtitle" th:text="#{registrar.barbero.foto.subtitulo}">Opcional - Agrega una imagen profesional del barbero</p>
+                                </div>
+
+                                <div class="image-upload-container">
+                                    <div class="image-preview" id="imagePreview">
+                                        <div class="image-placeholder">
+                                            <i class="fas fa-user-circle"></i>
+                                            <span th:text="#{registrar.barbero.foto.sin.imagen}">Sin imagen</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="upload-controls">
+                                        <label for="imagenPerfil" class="btn btn-upload">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <span th:text="#{registrar.barbero.foto.seleccionar}">Seleccionar Imagen</span>
+                                        </label>
+                                        <input type="file"
+                                               id="imagenPerfil"
+                                               th:field="*{imagenPerfil}"
+                                               accept="image/jpeg,image/jpg,image/png,image/gif"
+                                               class="file-input">
+
+                                        <button type="button"
+                                                id="removeImage"
+                                                class="btn btn-remove-image"
+                                                style="display: none;">
+                                            <i class="fas fa-trash"></i>
+                                            <span th:text="#{registrar.barbero.foto.quitar}">Quitar</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="upload-info">
+                                        <small class="text-muted">
+                                            <i class="fas fa-info-circle"></i>
+                                            <span th:text="#{registrar.barbero.foto.info}">Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB</span>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sección de información personal -->
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <h4 class="section-title">
+                                        <i class="fas fa-user"></i>
+                                        <span th:text="#{registrar.barbero.personal.titulo}">Información Personal</span>
+                                    </h4>
+                                    <p class="section-subtitle" th:text="#{registrar.barbero.personal.subtitulo}">Datos básicos del barbero</p>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="nombre" class="form-label">
+                                                <i class="fas fa-user"></i>
+                                                <span th:text="#{registrar.barbero.personal.nombre.label}">Nombre Completo</span>
+                                                <span class="required" th:text="#{registrar.barbero.requerido}">*</span>
+                                            </label>
+                                            <input type="text"
+                                                   class="form-control"
+                                                   id="nombre"
+                                                   th:field="*{nombre}"
+                                                   th:placeholder="#{registrar.barbero.personal.nombre.placeholder}"
+                                                   placeholder="Ingrese el nombre completo"
+                                                   required>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('nombre')}"
+                                                 th:errors="*{nombre}"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="telefono" class="form-label">
+                                                <i class="fas fa-phone"></i>
+                                                <span th:text="#{registrar.barbero.personal.telefono.label}">Teléfono</span>
+                                            </label>
+                                            <input type="tel"
+                                                   class="form-control"
+                                                   id="telefono"
+                                                   th:field="*{telefono}"
+                                                   th:placeholder="#{registrar.barbero.personal.telefono.placeholder}"
+                                                   placeholder="Número de contacto">
+                                            <small class="form-text" th:text="#{registrar.barbero.personal.telefono.info}">Opcional, pero recomendado para contacto directo</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sección de acceso -->
+                            <div class="form-section">
+                                <div class="section-header">
+                                    <h4 class="section-title">
+                                        <i class="fas fa-key"></i>
+                                        <span th:text="#{registrar.barbero.credenciales.titulo}">Credenciales de Acceso</span>
+                                    </h4>
+                                    <p class="section-subtitle" th:text="#{registrar.barbero.credenciales.subtitulo}">Información para el acceso al sistema</p>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="correo" class="form-label">
+                                                <i class="fas fa-envelope"></i>
+                                                <span th:text="#{registrar.barbero.credenciales.correo.label}">Correo Electrónico</span>
+                                                <span class="required" th:text="#{registrar.barbero.requerido}">*</span>
+                                            </label>
+                                            <input type="email"
+                                                   class="form-control"
+                                                   id="correo"
+                                                   th:field="*{correo}"
+                                                   th:placeholder="#{registrar.barbero.credenciales.correo.placeholder}"
+                                                   placeholder="correo@ejemplo.com"
+                                                   required>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('correo')}"
+                                                 th:errors="*{correo}"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="password" class="form-label">
+                                                <i class="fas fa-lock"></i>
+                                                <span th:text="#{registrar.barbero.credenciales.password.label}">Contraseña</span>
+                                                <span class="required" th:text="#{registrar.barbero.requerido}">*</span>
+                                            </label>
+                                            <div class="password-container">
+                                                <input type="password"
+                                                       class="form-control"
+                                                       id="password"
+                                                       th:field="*{password}"
+                                                       th:placeholder="#{registrar.barbero.credenciales.password.placeholder}"
+                                                       placeholder="Mínimo 6 caracteres"
+                                                       required>
+                                                <button type="button"
+                                                        class="password-toggle"
+                                                        onclick="togglePassword()">
+                                                    <i class="fas fa-eye" id="passwordIcon"></i>
+                                                </button>
+                                            </div>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('password')}"
+                                                 th:errors="*{password}"></div>
+                                            <div class="password-strength" id="passwordStrength"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botones de acción -->
+                            <div class="form-actions">
+                                <div class="action-buttons">
+                                    <button type="submit" class="btn btn-primary btn-submit">
+                                        <i class="fas fa-user-plus"></i>
+                                        <span class="btn-text" th:text="#{registrar.barbero.boton.registrar}">Registrar Barbero</span>
+                                        <div class="btn-loading" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i>
+                                        </div>
+                                    </button>
+
+                                    <a th:href="@{/admin/lista-barberos}" class="btn btn-secondary btn-cancel">
+                                        <i class="fas fa-times"></i>
+                                        <span th:text="#{registrar.barbero.boton.cancelar}">Cancelar</span>
+                                    </a>
+                                </div>
+
+                                <div class="form-note">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span th:text="#{registrar.barbero.campos.obligatorios}">Los campos marcados con <span class="required">*</span> son obligatorios</span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/registrar-barbero.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+    // Mensajes internacionalizados para JavaScript
+    window.i18nMessages = {
+        sinImagen: /*[[#{registrar.barbero.foto.sin.imagen}]]*/ 'Sin imagen',
+        seleccionarImagen: /*[[#{registrar.barbero.foto.seleccionar}]]*/ 'Seleccionar Imagen',
+        quitarImagen: /*[[#{registrar.barbero.foto.quitar}]]*/ 'Quitar',
+        nombreRequerido: /*[[#{registrar.barbero.validacion.nombre.requerido}]]*/ 'El nombre es obligatorio',
+        correoRequerido: /*[[#{registrar.barbero.validacion.correo.requerido}]]*/ 'El correo electrónico es obligatorio',
+        correoFormato: /*[[#{registrar.barbero.validacion.correo.formato}]]*/ 'Formato de correo electrónico inválido',
+        passwordRequerido: /*[[#{registrar.barbero.validacion.password.requerido}]]*/ 'La contraseña es obligatoria',
+        passwordLongitud: /*[[#{registrar.barbero.validacion.password.longitud}]]*/ 'La contraseña debe tener al menos 6 caracteres'
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{completar.perfil.titulo}">Completar Perfil - Barbería</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/cliente/completar-perfil.css}">
+</head>
+<body>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center" th:text="#{completar.perfil.encabezado}">Completar tu perfil</h3>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <span th:text="#{completar.perfil.bienvenida}">¡Bienvenido</span>
+                        <span th:text="${usuario.nombre}">Usuario</span><span th:text="#{completar.perfil.instruccion}">! Por favor completa la información adicional para continuar.</span>
+                    </p>
+
+                    <form th:action="@{/cliente/completar-perfil}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="telefono" class="form-label" th:text="#{completar.perfil.telefono.label}">Número de teléfono</label>
+                            <input type="tel"
+                                   class="form-control"
+                                   id="telefono"
+                                   name="telefono"
+                                   th:placeholder="#{completar.perfil.telefono.placeholder}"
+                                   required
+                                   pattern="[+]?[0-9\s\-\(\)]{8,20}"
+                                   title="#{completar.perfil.telefono.formato}">
+                            <div class="invalid-feedback" th:text="#{completar.perfil.telefono.requerido}">
+                                El número de teléfono es obligatorio
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" th:text="#{completar.perfil.boton.guardar}">
+                                Guardar y continuar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/cliente/completar-perfil.js}"></script>
+
+<script>
+    // Script para validación del formulario
+    (function() {
+        'use strict';
+
+        // Obtener mensajes de validación internacionalizados
+        const mensajes = {
+            telefonoRequerido: /*[[#{completar.perfil.telefono.requerido}]]*/ 'El número de teléfono es obligatorio',
+            telefonoFormato: /*[[#{completar.perfil.telefono.formato}]]*/ 'Por favor ingresa un número de teléfono válido'
+        };
+
+        // Validación del formulario
+        const forms = document.querySelectorAll('form[novalidate]');
+
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                const telefonoInput = form.querySelector('#telefono');
+
+                // Validar teléfono
+                if (!telefonoInput.value.trim()) {
+                    telefonoInput.setCustomValidity(mensajes.telefonoRequerido);
+                } else if (!telefonoInput.checkValidity()) {
+                    telefonoInput.setCustomValidity(mensajes.telefonoFormato);
+                } else {
+                    telefonoInput.setCustomValidity('');
+                }
+
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                form.classList.add('was-validated');
+            }, false);
+
+            // Limpiar validación al escribir
+            form.querySelector('#telefono').addEventListener('input', function() {
+                this.setCustomValidity('');
+            });
+        });
+    })();
+</script>
+</body>
+</html>

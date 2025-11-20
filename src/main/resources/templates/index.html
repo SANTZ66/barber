@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{index.titulo}">Barbería Premium - La Mejor Experiencia</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <!-- Tu CSS personalizado -->
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<!-- Loading Animation -->
+<div class="loading">
+    <div class="spinner"></div>
+</div>
+
+<!-- Navbar Moderno -->
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title" th:text="#{index.hero.titulo}">Bienvenido a la mejor barbería de la ciudad</h1>
+            <p class="hero-description" th:text="#{index.hero.descripcion}">
+                En nuestra barbería, ofrecemos cortes de cabello, afeitados y tratamientos
+                personalizados para cada cliente. Nuestro equipo de expertos está listo para
+                brindarte una experiencia única y satisfactoria.
+            </p>
+            <div class="hero-buttons">
+                <a th:href="@{/reservar}" class="btn-hero-primary" th:text="#{index.hero.reservar}">Reservar Cita</a>
+                <a th:href="@{/servicios}" class="btn-hero-secondary" th:text="#{index.hero.conocer.servicios}">Conocer Servicios</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="hero-image-container">
+                <!-- Imagen con fallback mejorado -->
+                <img th:src="@{/images/barberia-hero.jpg}"
+                     src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+                     alt="Barbería moderna"
+                     onerror="this.src='https://images.unsplash.com/photo-1503951914875-452162b0f3f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'">
+                <!-- Overlay decorativo -->
+                <div class="image-overlay"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Estilo Section -->
+<section class="estilo-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag" th:text="#{index.estilo.tag}">ESTILO</span>
+            <h2 class="section-title" th:text="#{index.estilo.titulo}">Descubre la experiencia única de nuestra barbería</h2>
+            <p class="section-description" th:text="#{index.estilo.descripcion}">
+                En nuestra barbería, cada detalle está diseñado para tu comodidad. Te ofrecemos un
+                servicio excepcional que te hará sentir como en casa.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 th:text="#{index.ambiente.titulo}">Ambiente acogedor</h3>
+                <p th:text="#{index.ambiente.descripcion}">Disfruta de un espacio relajante donde cada visita se convierte en una experiencia placentera.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h3 th:text="#{index.barberos.titulo}">Barberos profesionales</h3>
+                <p th:text="#{index.barberos.descripcion}">Nuestro equipo está altamente capacitado para brindarte el mejor servicio y estilo personalizado.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 th:text="#{index.productos.titulo}">Productos de alta calidad</h3>
+                <p th:text="#{index.productos.descripcion}">Utilizamos solo los mejores productos para cuidar tu cabello y barba, garantizando resultados excepcionales.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/index.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+</body>
+</html>

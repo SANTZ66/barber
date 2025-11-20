@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{carrito.titulo}">Carrito - Barber Shop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/cliente/carrito.css}">
+</head>
+<body>
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<div class="container-fluid">
+  <div class="main-content">
+    <!-- Header del carrito -->
+    <div class="carrito-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <i class="fas fa-shopping-cart"></i>
+            <span th:text="#{carrito.encabezado}">Tu Carrito</span>
+          </h1>
+          <p class="page-subtitle" th:text="#{carrito.subtitulo}">Revisa los servicios seleccionados antes de continuar</p>
+        </div>
+        <div class="header-actions">
+          <a th:href="@{/servicios}" class="btn-modern btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            <span th:text="#{carrito.seguir.comprando}">Seguir comprando</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas con diseño moderno -->
+    <div th:if="${mensaje}" class="alert-modern alert-success">
+      <div class="alert-content">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.parentElement.remove()" th:title="#{carrito.alerta.cerrar}">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <div th:if="${error}" class="alert-modern alert-error">
+      <div class="alert-content">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.parentElement.remove()" th:title="#{carrito.alerta.cerrar}">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Carrito con items -->
+    <div th:if="${!#lists.isEmpty(carrito.items)}" class="carrito-container">
+      <div class="carrito-card">
+        <div class="carrito-header-card">
+          <h3 class="carrito-title">
+            <i class="fas fa-list"></i>
+            <span th:text="#{carrito.servicios.titulo}">Servicios Seleccionados</span>
+          </h3>
+          <div class="items-count">
+            <span th:text="${#lists.size(carrito.items)}">3</span>
+            <span th:text="#{carrito.items.count}">servicio(s)</span>
+          </div>
+        </div>
+
+        <!-- Vista de tabla para desktop -->
+        <div class="table-view d-none d-lg-block">
+          <div class="carrito-table-container">
+            <table class="carrito-table">
+              <thead>
+              <tr>
+                <th><i class="fas fa-cut"></i> <span th:text="#{carrito.tabla.servicio}">Servicio</span></th>
+                <th class="text-center"><i class="fas fa-dollar-sign"></i> <span th:text="#{carrito.tabla.precio}">Precio</span></th>
+                <th class="text-center"><i class="fas fa-hashtag"></i> <span th:text="#{carrito.tabla.cantidad}">Cantidad</span></th>
+                <th class="text-end"><i class="fas fa-calculator"></i> <span th:text="#{carrito.tabla.subtotal}">Subtotal</span></th>
+                <th class="text-center"><i class="fas fa-cogs"></i> <span th:text="#{carrito.tabla.acciones}">Acciones</span></th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="item : ${carrito.items}" class="carrito-item-row">
+                <td>
+                  <div class="servicio-info">
+                    <div class="servicio-icon">
+                      <i class="fas fa-cut"></i>
+                    </div>
+                    <div class="servicio-details">
+                      <h6 class="servicio-nombre" th:text="${item.servicio.nombre}">Corte Clásico</h6>
+                      <div class="servicio-meta">
+                          <span class="duracion">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${item.servicio.duracionMinutos}">30</span>
+                            <span th:text="#{carrito.servicio.duracion}">min</span>
+                          </span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center">
+                  <span class="precio" th:text="${'$' + #numbers.formatDecimal(item.precioUnitario, 0, 'COMMA', 0, 'POINT')}">$25,000</span>
+                </td>
+                <td class="text-center">
+                  <span class="cantidad-badge">1</span>
+                </td>
+                <td class="text-end">
+                  <span class="subtotal" th:text="${'$' + #numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')}">$25,000</span>
+                </td>
+                <td class="text-center">
+                  <form th:action="@{/carrito/eliminar}" method="post" class="d-inline">
+                    <input type="hidden" name="itemId" th:value="${item.id}">
+                    <button type="submit" class="btn-action btn-delete" th:title="#{carrito.eliminar.titulo}">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Vista de cards para móvil -->
+        <div class="cards-view d-lg-none">
+          <div class="carrito-items-mobile">
+            <div th:each="item : ${carrito.items}" class="carrito-item-card">
+              <div class="item-card-header">
+                <div class="servicio-info-mobile">
+                  <div class="servicio-icon-mobile">
+                    <i class="fas fa-cut"></i>
+                  </div>
+                  <div class="servicio-details-mobile">
+                    <h6 class="servicio-nombre-mobile" th:text="${item.servicio.nombre}">Corte Clásico</h6>
+                    <div class="servicio-meta-mobile">
+                      <span class="duracion-mobile">
+                        <i class="fas fa-clock"></i>
+                        <span th:text="${item.servicio.duracionMinutos}">30</span>
+                        <span th:text="#{carrito.servicio.duracion}">min</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <form th:action="@{/carrito/eliminar}" method="post" class="delete-form-mobile">
+                  <input type="hidden" name="itemId" th:value="${item.id}">
+                  <button type="submit" class="btn-delete-mobile" th:title="#{carrito.movil.eliminar}">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+              <div class="item-card-body">
+                <div class="precio-info">
+                  <div class="precio-item">
+                    <span class="label" th:text="#{carrito.movil.precio}">Precio:</span>
+                    <span class="value" th:text="${'$' + #numbers.formatDecimal(item.precioUnitario, 0, 'COMMA', 0, 'POINT')}">$25,000</span>
+                  </div>
+                  <div class="cantidad-item">
+                    <span class="label" th:text="#{carrito.movil.cantidad}">Cantidad:</span>
+                    <span class="cantidad-badge-mobile">1</span>
+                  </div>
+                  <div class="subtotal-item">
+                    <span class="label" th:text="#{carrito.movil.subtotal}">Subtotal:</span>
+                    <span class="value subtotal-mobile" th:text="${'$' + #numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')}">$25,000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total del carrito -->
+        <div class="carrito-total-section">
+          <div class="total-container">
+            <div class="total-info">
+              <span class="total-label" th:text="#{carrito.total.label}">Total del carrito:</span>
+              <span class="total-amount" th:text="${'$' + #numbers.formatDecimal(carrito.total, 0, 'COMMA', 0, 'POINT')}">$75,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones del carrito -->
+        <div class="carrito-actions">
+          <form th:action="@{/carrito/vaciar}" method="post" class="vaciar-form">
+            <button type="submit"
+                    class="btn-modern btn-outline-danger"
+                    th:onclick="|return confirm('#{carrito.vaciar.confirmacion}')|">
+              <i class="fas fa-trash"></i>
+              <span th:text="#{carrito.vaciar.boton}">Vaciar carrito</span>
+            </button>
+          </form>
+          <a th:href="@{/ordenes/checkout}" class="btn-modern btn-primary btn-checkout">
+            <i class="fas fa-credit-card"></i>
+            <span th:text="#{carrito.checkout.boton}">Proceder al pago</span>
+            <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carrito vacío -->
+    <div th:if="${#lists.isEmpty(carrito.items)}" class="empty-cart-container">
+      <div class="empty-cart-card">
+        <div class="empty-cart-icon">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="empty-cart-content">
+          <h3 class="empty-title" th:text="#{carrito.vacio.titulo}">Tu carrito está vacío</h3>
+          <p class="empty-message" th:text="#{carrito.vacio.mensaje}">Descubre nuestros servicios de barbería y agrega los que más te gusten</p>
+          <a th:href="@{/servicios}" class="btn-modern btn-primary">
+            <i class="fas fa-cut"></i>
+            <span th:text="#{carrito.vacio.explorar}">Explorar servicios</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/cliente/carrito.js}"></script>
+
+<script th:inline="javascript">
+  // Mensajes internacionalizados para JavaScript
+  window.i18nMessages = {
+    vaciarConfirmacion: /*[[#{carrito.vaciar.confirmacion}]]*/ '¿Estás seguro de que quieres vaciar el carrito?',
+    eliminarConfirmacion: /*[[#{carrito.eliminar.titulo}]]*/ 'Eliminar servicio'
+  };
+</script>
+</body>
+</html>

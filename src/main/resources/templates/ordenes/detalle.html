@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{orden.detalle.titulo}">Detalle de Orden - Barber Shop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/cliente/ordenes/detalle.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+<!-- NAVBAR PERSONALIZADO -->
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="detalle-container">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <!-- Cabecera y navegación -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h1 class="h2 mb-0 text-light" th:text="#{orden.detalle.titulo.pagina}">Detalle de Orden</h1>
+          <a th:href="@{/ordenes}" class="btn btn-outline-gold">
+            <i class="bi bi-arrow-left"></i> <span th:text="#{orden.detalle.volver.ordenes}">Volver a Órdenes</span>
+          </a>
+        </div>
+
+        <!-- Tarjeta principal de la orden -->
+        <div class="card-dark mb-4">
+          <div class="card-header-gold d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-0">
+                <span th:text="#{orden.detalle.orden.numero}">Orden #</span><span th:text="${orden.numeroOrden}">ORD-001</span>
+              </h5>
+              <p class="mb-0 text-gold-muted" th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2025 12:00</p>
+            </div>
+            <span class="badge badge-lg"
+                  th:classappend="${orden.estado == T(com.usco.barber.model.EstadoOrden).PAGADA ? 'badge-success' :
+                                      orden.estado == T(com.usco.barber.model.EstadoOrden).PENDIENTE ? 'badge-warning' :
+                                      orden.estado == T(com.usco.barber.model.EstadoOrden).COMPLETADA ? 'badge-info' :
+                                      orden.estado == T(com.usco.barber.model.EstadoOrden).CANCELADA ? 'badge-danger' : 'badge-secondary'}"
+                  th:text="${orden.estado == T(com.usco.barber.model.EstadoOrden).PENDIENTE ? #messages.msg('orden.estado.pendiente') :
+                           orden.estado == T(com.usco.barber.model.EstadoOrden).PAGADA ? #messages.msg('orden.estado.pagada') :
+                           orden.estado == T(com.usco.barber.model.EstadoOrden).COMPLETADA ? #messages.msg('orden.estado.completada') :
+                           orden.estado == T(com.usco.barber.model.EstadoOrden).CANCELADA ? #messages.msg('orden.estado.cancelada') :
+                           orden.estado}">PENDIENTE</span>
+          </div>
+
+          <div class="card-body-dark">
+            <!-- Información del cliente y resumen -->
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <h6 class="section-title" th:text="#{orden.detalle.info.cliente}">Información del Cliente</h6>
+                <p class="mb-1">
+                  <strong th:text="#{orden.detalle.cliente.nombre}">Nombre:</strong>
+                  <span th:text="${orden.cliente.nombre}">Juan Pérez</span>
+                </p>
+                <p class="mb-1">
+                  <strong th:text="#{orden.detalle.cliente.email}">Email:</strong>
+                  <span th:text="${orden.cliente.correo}">cliente@example.com</span>
+                </p>
+                <p class="mb-0">
+                  <strong th:text="#{orden.detalle.cliente.telefono}">Teléfono:</strong>
+                  <span th:text="${orden.cliente.telefonoPrincipal != null ? orden.cliente.telefonoPrincipal : #messages.msg('orden.detalle.telefono.no.disponible')}">+57 300 123 4567</span>
+                </p>
+              </div>
+              <div class="col-md-6">
+                <h6 class="section-title" th:text="#{orden.detalle.resumen}">Resumen de Orden</h6>
+                <p class="mb-1">
+                  <strong th:text="#{orden.detalle.fecha}">Fecha:</strong>
+                  <span th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2025 12:00</span>
+                </p>
+                <p class="mb-1">
+                  <strong th:text="#{orden.detalle.estado}">Estado:</strong>
+                  <span class="badge"
+                        th:classappend="${orden.estado == T(com.usco.barber.model.EstadoOrden).PAGADA ? 'badge-success' :
+                                            orden.estado == T(com.usco.barber.model.EstadoOrden).PENDIENTE ? 'badge-warning' :
+                                            orden.estado == T(com.usco.barber.model.EstadoOrden).COMPLETADA ? 'badge-info' :
+                                            orden.estado == T(com.usco.barber.model.EstadoOrden).CANCELADA ? 'badge-danger' : 'badge-secondary'}"
+                        th:text="${orden.estado == T(com.usco.barber.model.EstadoOrden).PENDIENTE ? #messages.msg('orden.estado.pendiente') :
+                                 orden.estado == T(com.usco.barber.model.EstadoOrden).PAGADA ? #messages.msg('orden.estado.pagada') :
+                                 orden.estado == T(com.usco.barber.model.EstadoOrden).COMPLETADA ? #messages.msg('orden.estado.completada') :
+                                 orden.estado == T(com.usco.barber.model.EstadoOrden).CANCELADA ? #messages.msg('orden.estado.cancelada') :
+                                 orden.estado}">PENDIENTE</span>
+                </p>
+                <p class="mb-0">
+                  <strong th:text="#{orden.detalle.total}">Total:</strong>
+                  <span class="price text-gold" th:text="${'$' + #numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$50.000</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Tabla de servicios -->
+            <h6 class="section-title" th:text="#{orden.detalle.servicios.titulo}">Servicios Contratados</h6>
+            <div class="table-responsive">
+              <table class="table-dark">
+                <thead>
+                <tr>
+                  <th th:text="#{orden.detalle.tabla.servicio}">Servicio</th>
+                  <th class="text-center" th:text="#{orden.detalle.tabla.cantidad}">Cantidad</th>
+                  <th class="text-end" th:text="#{orden.detalle.tabla.precio.unitario}">Precio Unitario</th>
+                  <th class="text-end" th:text="#{orden.detalle.tabla.subtotal}">Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${orden.items}">
+                  <td>
+                    <div>
+                      <strong th:text="${item.nombreServicio}">Corte de cabello</strong>
+                      <small class="text-muted d-block" th:if="${item.servicio != null && item.servicio.descripcion != null}"
+                             th:text="${item.servicio.descripcion}">Corte moderno con tijera y máquina</small>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge badge-gold" th:text="${item.cantidad}">1</span>
+                  </td>
+                  <td class="text-end" th:text="${'$' + #numbers.formatDecimal(item.precioUnitario, 0, 'COMMA', 0, 'POINT')}">$25.000</td>
+                  <td class="text-end fw-bold" th:text="${'$' + #numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')}">$25.000</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr class="table-footer">
+                  <td colspan="3" class="text-end fw-bold" th:text="#{orden.detalle.tabla.total}">Total:</td>
+                  <td class="text-end price text-gold" th:text="${'$' + #numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$50.000</td>
+                </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información de la cita (si existe) -->
+        <div class="card-dark mb-4" th:if="${orden.cita != null}">
+          <div class="card-header-info">
+            <h5 class="mb-0">
+              <i class="bi bi-calendar-check me-2"></i>
+              <span th:text="#{orden.detalle.cita.titulo}">Información de la Cita</span>
+            </h5>
+          </div>
+          <div class="card-body-dark">
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.cita.fecha}">Fecha:</strong>
+                  <span th:text="${#temporals.format(orden.cita.fecha, 'dd/MM/yyyy')}">01/01/2025</span>
+                </p>
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.cita.hora}">Hora:</strong>
+                  <span th:text="${#temporals.format(orden.cita.hora, 'HH:mm') + ' ' + #messages.msg('orden.detalle.cita.hrs')}">14:30 hrs</span>
+                </p>
+                <p class="mb-0">
+                  <strong th:text="#{orden.detalle.cita.estado}">Estado:</strong>
+                  <span class="badge"
+                        th:classappend="${orden.cita.estado.nombre == 'CONFIRMADA' ? 'badge-success' :
+                                            orden.cita.estado.nombre == 'PENDIENTE' ? 'badge-warning' :
+                                            orden.cita.estado.nombre == 'CANCELADA' ? 'badge-danger' : 'badge-secondary'}"
+                        th:text="${orden.cita.estado.nombre == 'CONFIRMADA' ? #messages.msg('orden.cita.estado.confirmada') :
+                                 orden.cita.estado.nombre == 'PENDIENTE' ? #messages.msg('orden.cita.estado.pendiente') :
+                                 orden.cita.estado.nombre == 'CANCELADA' ? #messages.msg('orden.cita.estado.cancelada') :
+                                 orden.cita.estado.nombre}">CONFIRMADA</span>
+                </p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.cita.barbero}">Barbero:</strong>
+                  <span th:text="${orden.cita.barbero != null ? orden.cita.barbero.nombre : #messages.msg('orden.detalle.cita.no.asignado')}">Carlos Ramírez</span>
+                </p>
+                <p class="mb-2" th:if="${orden.cita.barbero != null}">
+                  <strong th:text="#{orden.detalle.cita.email.barbero}">Email del Barbero:</strong>
+                  <span th:text="${orden.cita.barbero.correo}">barbero@example.com</span>
+                </p>
+                <p class="mb-0">
+                  <strong th:text="#{orden.detalle.cita.detalles}">Detalles:</strong>
+                  <span th:text="${#messages.msg('orden.detalle.cita.para.el') + ' ' + #temporals.format(orden.cita.fecha, 'dd/MM/yyyy') + ' ' + #messages.msg('orden.detalle.cita.a.las') + ' ' + #temporals.format(orden.cita.hora, 'HH:mm') + ' ' + #messages.msg('orden.detalle.cita.hrs')}">Cita para el 01/01/2025 a las 14:30 hrs</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información del pago (si existe) -->
+        <div class="card-dark mb-4" th:if="${orden.pago != null}">
+          <div class="card-header-success">
+            <h5 class="mb-0">
+              <i class="bi bi-credit-card me-2"></i>
+              <span th:text="#{orden.detalle.pago.titulo}">Información del Pago</span>
+            </h5>
+          </div>
+          <div class="card-body-dark">
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.pago.referencia}">Referencia:</strong>
+                  <span class="font-monospace text-gold" th:text="${orden.pago.referenciaPago}">REF123456789</span>
+                </p>
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.pago.fecha}">Fecha de Pago:</strong>
+                  <span th:text="${#temporals.format(orden.pago.fechaPago, 'dd/MM/yyyy HH:mm')}">01/01/2025 12:05</span>
+                </p>
+                <p class="mb-0">
+                  <strong th:text="#{orden.detalle.pago.monto}">Monto:</strong>
+                  <span class="price text-gold" th:text="${'$' + #numbers.formatDecimal(orden.pago.monto, 0, 'COMMA', 0, 'POINT')}">$50.000</span>
+                </p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.pago.metodo}">Método de Pago:</strong>
+                  <span th:text="${orden.pago.metodoPago != null ? orden.pago.metodoPago : #messages.msg('orden.detalle.pago.no.especificado')}">Tarjeta de Crédito</span>
+                </p>
+                <p class="mb-2">
+                  <strong th:text="#{orden.detalle.pago.estado}">Estado:</strong>
+                  <span class="badge"
+                        th:classappend="${orden.pago.estado == T(com.usco.barber.model.EstadoPago).APROBADO ? 'badge-success' :
+                                            orden.pago.estado == T(com.usco.barber.model.EstadoPago).PENDIENTE ? 'badge-warning' :
+                                            orden.pago.estado == T(com.usco.barber.model.EstadoPago).RECHAZADO ? 'badge-danger' :
+                                            orden.pago.estado == T(com.usco.barber.model.EstadoPago).REEMBOLSADO ? 'badge-info' : 'badge-secondary'}"
+                        th:text="${orden.pago.estado == T(com.usco.barber.model.EstadoPago).APROBADO ? #messages.msg('orden.pago.estado.aprobado') :
+                                 orden.pago.estado == T(com.usco.barber.model.EstadoPago).PENDIENTE ? #messages.msg('orden.pago.estado.pendiente') :
+                                 orden.pago.estado == T(com.usco.barber.model.EstadoPago).RECHAZADO ? #messages.msg('orden.pago.estado.rechazado') :
+                                 orden.pago.estado == T(com.usco.barber.model.EstadoPago).REEMBOLSADO ? #messages.msg('orden.pago.estado.reembolsado') :
+                                 orden.pago.estado}">APROBADO</span>
+                </p>
+                <p class="mb-0" th:if="${orden.pago.detalleTransaccion != null}">
+                  <strong th:text="#{orden.detalle.pago.detalle}">Detalle:</strong>
+                  <span th:text="${orden.pago.detalleTransaccion}">Pago procesado correctamente</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas según el estado -->
+        <div class="alert-warning-dark" th:if="${orden.estado == T(com.usco.barber.model.EstadoOrden).PENDIENTE && orden.pago == null}">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+            <div>
+              <strong th:text="#{orden.detalle.alerta.pago.pendiente.titulo}">Pago Pendiente</strong>
+              <p class="mb-0" th:text="#{orden.detalle.alerta.pago.pendiente.mensaje}">Esta orden aún no ha sido pagada. Utilice el botón "Pagar Ahora" para completar el pago.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-info-dark" th:if="${orden.pago != null && orden.pago.estado == T(com.usco.barber.model.EstadoPago).REEMBOLSADO}">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+            <div>
+              <strong th:text="#{orden.detalle.alerta.reembolsado.titulo}">Pago Reembolsado</strong>
+              <p class="mb-0" th:text="#{orden.detalle.alerta.reembolsado.mensaje}">El pago de esta orden ha sido reembolsado.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <div>
+            <a th:href="@{/ordenes}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left"></i> <span th:text="#{orden.detalle.volver.ordenes}">Volver a Órdenes</span>
+            </a>
+          </div>
+          <div>
+            <!-- Botón de pago (solo si la orden está pendiente y no hay pago) -->
+            <a th:if="${orden.estado == T(com.usco.barber.model.EstadoOrden).PENDIENTE && orden.pago == null}"
+               th:href="@{/pagos/procesar/{id}(id=${orden.id})}"
+               class="btn btn-gold btn-action me-2">
+              <i class="bi bi-credit-card"></i> <span th:text="#{orden.detalle.pagar.ahora}">Pagar Ahora</span>
+            </a>
+
+            <!-- Botón para cancelar (solo si no está cancelada) -->
+            <button th:if="${orden.estado != T(com.usco.barber.model.EstadoOrden).CANCELADA}"
+                    class="btn btn-outline-danger btn-action"
+                    data-bs-toggle="modal"
+                    data-bs-target="#cancelarModal">
+              <i class="bi bi-x-circle"></i> <span th:text="#{orden.detalle.cancelar.orden}">Cancelar Orden</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal de confirmación para cancelar -->
+<div class="modal fade" id="cancelarModal" tabindex="-1" aria-labelledby="cancelarModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content modal-dark">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cancelarModalLabel">
+          <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+          <span th:text="#{orden.detalle.modal.titulo}">Confirmar Cancelación</span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-warning-dark">
+          <p class="mb-2">
+            <strong th:text="#{orden.detalle.modal.pregunta}">¿Estás seguro de que deseas cancelar esta orden?</strong>
+          </p>
+          <ul class="mb-0">
+            <li th:text="#{orden.detalle.modal.accion.irreversible}">Esta acción no se puede deshacer</li>
+            <li th:if="${orden.cita != null}" th:text="#{orden.detalle.modal.cita.cancelada}">La cita asociada también será cancelada</li>
+            <li th:if="${orden.pago != null && orden.pago.estado == T(com.usco.barber.model.EstadoPago).APROBADO}"
+                th:text="#{orden.detalle.modal.contactar.soporte}">
+              Deberás contactar al soporte para solicitar un reembolso
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x"></i> <span th:text="#{orden.detalle.modal.cerrar}">Cerrar</span>
+        </button>
+        <form th:action="@{/ordenes/{id}/cancelar(id=${orden.id})}" method="post" class="d-inline">
+          <button type="submit" class="btn btn-outline-danger">
+            <i class="bi bi-check"></i> <span th:text="#{orden.detalle.modal.confirmar}">Confirmar Cancelación</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/cliente/ordenes/detalle.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+</body>
+</html>

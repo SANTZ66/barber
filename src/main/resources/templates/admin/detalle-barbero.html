@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{detalle.barbero.titulo}">Detalle de Barbero - Barber Shop</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/admin/detalle-barbero.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<div class="main-wrapper">
+  <div class="container-fluid">
+    <!-- Header de la página -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <i class="fas fa-user-tie"></i>
+            <span th:text="#{detalle.barbero.encabezado}">Detalle del Barbero</span>
+          </h1>
+          <p class="page-subtitle" th:text="#{detalle.barbero.subtitulo}">Información detallada y gestión del barbero profesional</p>
+        </div>
+        <div class="header-actions">
+          <a th:href="@{/admin/barberos}" class="btn btn-secondary btn-action">
+            <i class="fas fa-arrow-left"></i>
+            <span th:text="#{detalle.barbero.volver.lista}">Volver a la Lista</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas -->
+    <div th:if="${mensaje}" class="alert alert-success alert-custom fade show" role="alert">
+      <div class="alert-content">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${mensaje}"></span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Tarjeta de información del barbero -->
+    <div class="barbero-info-card">
+      <div class="card-header">
+        <div class="card-header-content">
+          <div class="card-icon">
+            <i class="fas fa-user-circle"></i>
+          </div>
+          <div class="card-info">
+            <h3 class="card-title" th:text="#{detalle.barbero.info.titulo}">Información del Barbero</h3>
+            <p class="card-subtitle" th:text="#{detalle.barbero.info.subtitulo}">Datos personales y estado del barbero profesional</p>
+          </div>
+        </div>
+        <div class="card-status">
+                    <span th:if="${barbero.activo}" class="status-badge status-active">
+                        <i class="fas fa-check-circle"></i>
+                        <span th:text="#{detalle.barbero.estado.activo}">Activo</span>
+                    </span>
+          <span th:unless="${barbero.activo}" class="status-badge status-inactive">
+                        <i class="fas fa-times-circle"></i>
+                        <span th:text="#{detalle.barbero.estado.inactivo}">Inactivo</span>
+                    </span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="barbero-profile">
+          <div class="profile-avatar">
+            <div class="avatar-container">
+              <!-- Avatar con imagen o icono -->
+              <th:block th:if="${barbero.imagenPerfil != null and barbero.imagenPerfil != ''}">
+                <img th:src="@{'/uploads/barberos/' + ${barbero.imagenPerfil}}"
+                     th:alt="#{detalle.barbero.foto.alt(${barbero.nombre})}"
+                     class="barbero-avatar-img"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="avatar-fallback" style="display: none;">
+                  <i class="fas fa-user-circle"></i>
+                </div>
+              </th:block>
+              <th:block th:unless="${barbero.imagenPerfil != null and barbero.imagenPerfil != ''}">
+                <div class="avatar-fallback">
+                  <i class="fas fa-user-circle"></i>
+                </div>
+              </th:block>
+            </div>
+          </div>
+
+          <div class="profile-info">
+            <h2 class="barbero-name" th:text="${barbero.nombre}">Nombre del Barbero</h2>
+            <p class="barbero-role">
+              <span th:text="${barbero.rol != null && barbero.rol.nombre == 'ROLE_BARBERO_ELITE'} ? #{detalle.barbero.rol.elite} : #{detalle.barbero.rol.profesional}">Barbero Profesional</span>
+            </p>
+
+            <div class="contact-info">
+              <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <div class="contact-details">
+                  <span class="contact-label" th:text="#{detalle.barbero.contacto.correo}">Correo Electrónico</span>
+                  <span class="contact-value" th:text="${barbero.correo}">correo@ejemplo.com</span>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <div class="contact-details">
+                  <span class="contact-label" th:text="#{detalle.barbero.contacto.telefono}">Teléfono</span>
+                  <span class="contact-value"
+                        th:text="${barbero.getTelefonoPrincipal() != null} ? ${barbero.getTelefonoPrincipal()} : #{detalle.barbero.contacto.telefono.no.registrado}">
+                                        No registrado
+                                    </span>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <i class="fas fa-calendar-check"></i>
+                <div class="contact-details">
+                  <span class="contact-label" th:text="#{detalle.barbero.contacto.id}">ID del Barbero</span>
+                  <span class="contact-value" th:text="${barbero.id}">001</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button th:if="${barbero.activo}"
+                      class="btn btn-danger action-btn"
+                      data-bs-toggle="modal"
+                      data-bs-target="#desactivarModal">
+                <i class="fas fa-user-times"></i>
+                <span th:text="#{detalle.barbero.boton.desactivar}">Desactivar Barbero</span>
+              </button>
+              <button th:unless="${barbero.activo}"
+                      class="btn btn-success action-btn"
+                      data-bs-toggle="modal"
+                      data-bs-target="#activarModal">
+                <i class="fas fa-user-check"></i>
+                <span th:text="#{detalle.barbero.boton.activar}">Activar Barbero</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de citas del barbero -->
+    <div class="citas-card">
+      <div class="card-header">
+        <div class="card-header-content">
+          <div class="card-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <div class="card-info">
+            <h3 class="card-title" th:text="#{detalle.barbero.citas.titulo}">Citas del Barbero</h3>
+            <p class="card-subtitle" th:text="#{detalle.barbero.citas.subtitulo}">Historial y gestión de citas asignadas</p>
+          </div>
+        </div>
+        <div class="card-stats">
+          <div class="stat-item">
+            <span class="stat-number" th:text="${#lists.size(citas)}">0</span>
+            <span class="stat-label" th:text="#{detalle.barbero.citas.registradas}">Citas Registradas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Estado vacío -->
+        <div th:if="${#lists.isEmpty(citas)}" class="empty-state">
+          <div class="empty-icon">
+            <i class="fas fa-calendar-times"></i>
+          </div>
+          <h3 class="empty-title" th:text="#{detalle.barbero.citas.vacio.titulo}">No hay citas registradas</h3>
+          <p class="empty-description" th:text="#{detalle.barbero.citas.vacio.descripcion}">
+            Este barbero no tiene citas asignadas en el sistema. Las citas aparecerán aquí cuando sean programadas.
+          </p>
+        </div>
+
+        <!-- Tabla de citas -->
+        <div th:if="${not #lists.isEmpty(citas)}" class="table-container">
+          <div class="table-responsive">
+            <table class="table citas-table">
+              <thead>
+              <tr>
+                <th>
+                  <div class="th-content">
+                    <i class="fas fa-hashtag"></i>
+                    <span th:text="#{detalle.barbero.citas.tabla.id}">ID</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <i class="fas fa-calendar"></i>
+                    <span th:text="#{detalle.barbero.citas.tabla.fecha}">Fecha</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <i class="fas fa-clock"></i>
+                    <span th:text="#{detalle.barbero.citas.tabla.hora}">Hora</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <i class="fas fa-user"></i>
+                    <span th:text="#{detalle.barbero.citas.tabla.cliente}">Cliente</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <i class="fas fa-info-circle"></i>
+                    <span th:text="#{detalle.barbero.citas.tabla.estado}">Estado</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <i class="fas fa-cogs"></i>
+                    <span th:text="#{detalle.barbero.citas.tabla.acciones}">Acciones</span>
+                  </div>
+                </th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="cita : ${citas}" class="table-row">
+                <td>
+                  <span class="table-id" th:text="${cita.id}"></span>
+                </td>
+                <td>
+                  <span class="table-date" th:text="${#temporals.format(cita.fecha, 'dd/MM/yyyy')}"></span>
+                </td>
+                <td>
+                  <span class="table-time" th:text="${cita.hora}"></span>
+                </td>
+                <td>
+                  <div class="client-info">
+                    <div class="client-avatar">
+                      <i class="fas fa-user-circle"></i>
+                    </div>
+                    <span class="client-name" th:text="${cita.cliente.nombre}"></span>
+                  </div>
+                </td>
+                <td>
+                                    <span th:if="${cita.estado == 'PENDIENTE'}" class="status-badge status-pending">
+                                        <i class="fas fa-clock"></i>
+                                                                              <span th:text="#{detalle.barbero.citas.estado.pendiente}">Pendiente</span>
+                                    </span>
+                  <span th:if="${cita.estado == 'COMPLETADA'}" class="status-badge status-completed">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span th:text="#{detalle.barbero.citas.estado.completada}">Completada</span>
+                                    </span>
+                  <span th:if="${cita.estado == 'CANCELADA'}" class="status-badge status-cancelled">
+                                        <i class="fas fa-times-circle"></i>
+                                        <span th:text="#{detalle.barbero.citas.estado.cancelada}">Cancelada</span>
+                                    </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <form th:if="${cita.estado == 'PENDIENTE'}"
+                          th:action="@{/admin/citas/{id}/cancelar(id=${cita.id})}"
+                          method="post"
+                          class="d-inline">
+                      <button type="submit"
+                              class="btn btn-sm btn-danger action-btn"
+                              th:data-tooltip="#{detalle.barbero.citas.tooltip.cancelar}">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </form>
+
+                    <a th:if="${cita.orden != null}"
+                       th:href="@{/admin/ordenes/{id}(id=${cita.orden.id})}"
+                       class="btn btn-sm btn-info action-btn"
+                       th:data-tooltip="#{detalle.barbero.citas.tooltip.ver.orden}">
+                      <i class="fas fa-receipt"></i>
+                    </a>
+
+                    <a th:if="${cita.orden == null}"
+                       th:href="@{/admin/citas/{id}(id=${cita.id})}"
+                       class="btn btn-sm btn-info action-btn"
+                       th:data-tooltip="#{detalle.barbero.citas.tooltip.ver.detalles}">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para desactivar barbero -->
+<div class="modal fade" id="desactivarModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content custom-modal">
+      <div class="modal-header modal-header-danger">
+        <div class="modal-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="modal-title-content">
+          <h5 class="modal-title" th:text="#{detalle.barbero.modal.desactivar.titulo}">Desactivar Barbero</h5>
+          <p class="modal-subtitle" th:text="#{detalle.barbero.modal.desactivar.subtitulo}">Esta acción cambiará el estado del barbero</p>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirmation-content">
+          <p>
+            <span th:text="#{detalle.barbero.modal.desactivar.pregunta}">¿Está seguro que desea desactivar al barbero</span>
+            <strong th:text="${barbero.nombre}"></strong>?
+          </p>
+          <div class="warning-box">
+            <i class="fas fa-info-circle"></i>
+            <span th:text="#{detalle.barbero.modal.desactivar.advertencia}">Al desactivarlo, no podrá recibir nuevas citas hasta que sea reactivado.</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-btn" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i>
+          <span th:text="#{detalle.barbero.modal.desactivar.cancelar}">Cancelar</span>
+        </button>
+        <form th:action="@{/admin/desactivar-barbero/{id}(id=${barbero.id})}" method="post" class="d-inline">
+          <button type="submit" class="btn btn-danger modal-btn">
+            <i class="fas fa-user-times"></i>
+            <span th:text="#{detalle.barbero.modal.desactivar.confirmar}">Desactivar</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para activar barbero -->
+<div class="modal fade" id="activarModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content custom-modal">
+      <div class="modal-header modal-header-success">
+        <div class="modal-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="modal-title-content">
+          <h5 class="modal-title" th:text="#{detalle.barbero.modal.activar.titulo}">Activar Barbero</h5>
+          <p class="modal-subtitle" th:text="#{detalle.barbero.modal.activar.subtitulo}">Esta acción cambiará el estado del barbero</p>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirmation-content">
+          <p>
+            <span th:text="#{detalle.barbero.modal.activar.pregunta}">¿Está seguro que desea activar al barbero</span>
+            <strong th:text="${barbero.nombre}"></strong>?
+          </p>
+          <div class="success-box">
+            <i class="fas fa-info-circle"></i>
+            <span th:text="#{detalle.barbero.modal.activar.info}">Al activarlo, podrá recibir nuevas citas y estará disponible para los clientes.</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-btn" data-bs-dismiss="modal">
+          <i class="fas fa-times"></i>
+          <span th:text="#{detalle.barbero.modal.activar.cancelar}">Cancelar</span>
+        </button>
+        <form th:action="@{/admin/activar-barbero/{id}(id=${barbero.id})}" method="post" class="d-inline">
+          <button type="submit" class="btn btn-success modal-btn">
+            <i class="fas fa-user-check"></i>
+            <span th:text="#{detalle.barbero.modal.activar.confirmar}">Activar</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/detalle-barbero.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+  // Mensajes internacionalizados para JavaScript
+  window.i18nMessages = {
+    cancelarCita: /*[[#{detalle.barbero.citas.tooltip.cancelar}]]*/ 'Cancelar cita',
+    verOrden: /*[[#{detalle.barbero.citas.tooltip.ver.orden}]]*/ 'Ver orden asociada',
+    verDetalles: /*[[#{detalle.barbero.citas.tooltip.ver.detalles}]]*/ 'Ver detalles de la cita',
+    barberoDesactivado: /*[[#{lista.barberos.mensaje.barbero.desactivado}]]*/ 'Barbero desactivado exitosamente',
+    barberoActivado: /*[[#{lista.barberos.mensaje.barbero.activado}]]*/ 'Barbero activado exitosamente',
+    errorOperacion: /*[[#{lista.barberos.mensaje.error.operacion}]]*/ 'Error al realizar la operación'
+  };
+</script>
+</body>
+</html>

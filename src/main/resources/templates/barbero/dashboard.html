@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{dashboard.barbero.titulo}">Dashboard Barbero - Barber Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/barbero/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<div class="main-wrapper">
+    <div class="container-fluid">
+        <!-- Header del dashboard -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <h1 class="dashboard-title">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span th:text="#{dashboard.barbero.encabezado}">Dashboard de Barbero</span>
+                    </h1>
+                    <p class="dashboard-subtitle" th:text="#{dashboard.barbero.subtitulo}">Gestiona tu perfil y consulta tus órdenes de trabajo</p>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="horaActual">--:--</span>
+                            <span class="stat-label" th:text="#{dashboard.barbero.hora.actual}">Hora actual</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" sec:authentication="name">Barbero</span>
+                            <span class="stat-label" th:text="#{dashboard.barbero.bienvenido}">Bienvenido</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjetas principales -->
+        <div class="dashboard-grid">
+            <!-- Tarjeta Mis Órdenes -->
+            <div class="dashboard-card orders-card">
+                <div class="card-background">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-icon orders-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="card-badge">
+                            <span class="badge-text" th:text="#{dashboard.barbero.ordenes.badge}">Órdenes</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="#{dashboard.barbero.ordenes.titulo}">Mis Órdenes</h3>
+                        <p class="card-description" th:text="#{dashboard.barbero.ordenes.descripcion}">
+                            Consulta y gestiona los servicios que tienes programados.
+                            Mantén un control completo de tu agenda de trabajo.
+                        </p>
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-calendar-day"></i>
+                                <span th:text="#{dashboard.barbero.ordenes.agenda.diaria}">Agenda diaria</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-tasks"></i>
+                                <span th:text="#{dashboard.barbero.ordenes.servicios.pendientes}">Servicios pendientes</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-history"></i>
+                                <span th:text="#{dashboard.barbero.ordenes.historial.completo}">Historial completo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/barbero/mis-ordenes}" class="btn-card btn-primary">
+                            <i class="fas fa-arrow-right"></i>
+                            <span th:text="#{dashboard.barbero.ordenes.boton}">Ver Mis Órdenes</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Mi Perfil -->
+            <div class="dashboard-card profile-card">
+                <div class="card-background">
+                    <i class="fas fa-user-cog"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-icon profile-icon">
+                            <i class="fas fa-user-cog"></i>
+                        </div>
+                        <div class="card-badge">
+                            <span class="badge-text" th:text="#{dashboard.barbero.perfil.badge}">Perfil</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="#{dashboard.barbero.perfil.titulo}">Mi Perfil</h3>
+                        <p class="card-description" th:text="#{dashboard.barbero.perfil.descripcion}">
+                            Actualiza tu información personal y profesional.
+                            Mantén tus datos siempre actualizados para un mejor servicio.
+                        </p>
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-id-card"></i>
+                                <span th:text="#{dashboard.barbero.perfil.datos.personales}">Datos personales</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-briefcase"></i>
+                                <span th:text="#{dashboard.barbero.perfil.info.profesional}">Info profesional</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-cog"></i>
+                                <span th:text="#{dashboard.barbero.perfil.configuracion}">Configuración</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/perfil/editar}" class="btn-card btn-secondary">
+                            <i class="fas fa-edit"></i>
+                            <span th:text="#{dashboard.barbero.perfil.boton}">Editar Perfil</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de acceso rápido -->
+        <div class="quick-access-section">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    <span th:text="#{dashboard.barbero.acceso.rapido.titulo}">Acceso Rápido</span>
+                </h3>
+                <p class="section-subtitle" th:text="#{dashboard.barbero.acceso.rapido.subtitulo}">Funciones frecuentemente utilizadas</p>
+            </div>
+
+            <div class="quick-access-grid">
+                <a th:href="@{/barbero/mis-ordenes}" class="quick-access-item">
+                    <div class="quick-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <span class="quick-text" th:text="#{dashboard.barbero.acceso.rapido.ordenes.hoy}">Órdenes de Hoy</span>
+                </a>
+
+                <a th:href="@{/perfil/editar}" class="quick-access-item">
+                    <div class="quick-icon">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <span class="quick-text" th:text="#{dashboard.barbero.acceso.rapido.editar.datos}">Editar Datos</span>
+                </a>
+
+                <a href="#" class="quick-access-item" onclick="mostrarAyuda()">
+                    <div class="quick-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <span class="quick-text" th:text="#{dashboard.barbero.acceso.rapido.ayuda}">Ayuda</span>
+                </a>
+
+                <a href="#" class="quick-access-item" onclick="actualizarDashboard()">
+                    <div class="quick-icon">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <span class="quick-text" th:text="#{dashboard.barbero.acceso.rapido.actualizar}">Actualizar</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="info-section">
+            <div class="info-card">
+                <div class="info-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h4 th:text="#{dashboard.barbero.info.titulo}">Información Importante</h4>
+                </div>
+                <div class="info-content">
+                    <ul class="info-list">
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span th:text="#{dashboard.barbero.info.item1}">Revisa tus órdenes diariamente para mantener tu agenda actualizada</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span th:text="#{dashboard.barbero.info.item2}">Mantén tu perfil actualizado para mejorar la comunicación con los clientes</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            <span th:text="#{dashboard.barbero.info.item3}">Utiliza el acceso rápido para navegar más eficientemente</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/barbero/dashboard.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+    // Mensajes internacionalizados para JavaScript (si necesitas funciones adicionales)
+    window.i18nMessages = {
+        horaActual: /*[[#{dashboard.barbero.hora.actual}]]*/ 'Hora actual',
+        bienvenido: /*[[#{dashboard.barbero.bienvenido}]]*/ 'Bienvenido'
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{detalle.orden.admin.titulo}">Detalle de Orden - Barber Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/admin/detalle.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+</head>
+<body class="detalle-orden-body">
+
+<nav th:replace="~{fragments/navbar :: nav}"></nav>
+
+<!-- Fondo con patrón -->
+<div class="page-background"></div>
+
+<!-- Contenido principal -->
+<main class="detalle-orden-container">
+    <div class="container">
+        <!-- Header de la página -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <div class="header-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="header-text">
+                        <h1 th:text="#{detalle.orden.admin.encabezado}">Detalle de Orden</h1>
+                        <p th:text="#{detalle.orden.admin.subtitulo}">Información completa y gestión de la orden</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a th:href="@{/admin/ordenes}" class="btn-back">
+                        <i class="fas fa-arrow-left"></i>
+                        <span th:text="#{detalle.orden.admin.volver.ordenes}">Volver a Órdenes</span>
+                    </a>
+                    <button class="btn-refresh" onclick="location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                        <span th:text="#{detalle.orden.admin.actualizar}">Actualizar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="header-breadcrumb">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/admin/dashboard}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span th:text="#{detalle.orden.admin.breadcrumb.dashboard}">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a th:href="@{/admin/ordenes}">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span th:text="#{detalle.orden.admin.breadcrumb.ordenes}">Órdenes</span>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <span th:text="#{detalle.orden.admin.breadcrumb.detalle}">Detalle de Orden</span>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Mensajes de notificación -->
+        <div th:if="${mensaje}" class="custom-alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{detalle.orden.admin.alerta.cerrar}"></button>
+        </div>
+
+        <div th:if="${error}" class="custom-alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{detalle.orden.admin.alerta.cerrar}"></button>
+        </div>
+
+        <!-- Información principal de la orden -->
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Tarjeta de información de la orden -->
+                <div class="orden-info-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <i class="fas fa-info-circle"></i>
+                            <h3 th:text="#{detalle.orden.admin.info.titulo}">Información de la Orden</h3>
+                        </div>
+                        <div class="header-badge">
+                            <span class="status-badge"
+                                  th:classappend="${orden.estado == 'PENDIENTE' ? 'status-pending' :
+                                                 orden.estado == 'PAGADA' ? 'status-paid' :
+                                                 orden.estado == 'COMPLETADA' ? 'status-completed' :
+                                                 orden.estado == 'CANCELADA' ? 'status-cancelled' :
+                                                 'status-unknown'}">
+                                <th:block th:switch="${orden.estado}">
+                                    <span th:case="'PENDIENTE'" th:text="#{detalle.orden.admin.estado.pendiente}">PENDIENTE</span>
+                                    <span th:case="'PAGADA'" th:text="#{detalle.orden.admin.estado.pagada}">PAGADA</span>
+                                    <span th:case="'COMPLETADA'" th:text="#{detalle.orden.admin.estado.completada}">COMPLETADA</span>
+                                    <span th:case="'CANCELADA'" th:text="#{detalle.orden.admin.estado.cancelada}">CANCELADA</span>
+                                    <span th:case="*" th:text="${orden.estado}">DESCONOCIDO</span>
+                                </th:block>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="orden-details-grid">
+                            <div class="detail-group">
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-hashtag"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.numero}">Nº Orden</label>
+                                        <span th:text="${orden.numeroOrden}">ORD-20250523-AAA43</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.cliente}">Cliente</label>
+                                        <span th:text="${orden.cliente.nombre}">Cliente</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.correo}">Correo</label>
+                                        <span th:text="${orden.cliente.correo}">cliente@email.com</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.telefono}">Teléfono</label>
+                                        <!-- ✅ LÍNEA 148 CORREGIDA: -->
+                                        <span th:if="${orden.cliente.getTelefonoPrincipal() != null and !orden.cliente.getTelefonoPrincipal().trim().isEmpty()}"
+                                              th:text="${orden.cliente.getTelefonoPrincipal()}"></span>
+                                        <span th:unless="${orden.cliente.getTelefonoPrincipal() != null and !orden.cliente.getTelefonoPrincipal().trim().isEmpty()}"
+                                              th:text="#{detalle.orden.admin.info.telefono.no.disponible}">No disponible</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-calendar"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.fecha.creacion}">Fecha Creación</label>
+                                        <span th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">23/05/2025 20:23</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-cut"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.barbero}">Barbero</label>
+                                        <!-- ✅ BARBERO CORREGIDO: -->
+                                        <span th:if="${orden.barbero != null}" th:text="${orden.barbero.nombre}"></span>
+                                        <span th:unless="${orden.barbero != null}" th:text="#{detalle.orden.admin.info.barbero.no.asignado}">No asignado</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <label th:text="#{detalle.orden.admin.info.total}">Total</label>
+                                        <span class="total-amount" th:text="'$' + ${#numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formulario para actualizar estado de la orden -->
+                        <div class="estado-update-section">
+                            <h4>
+                                <i class="fas fa-edit"></i>
+                                <span th:text="#{detalle.orden.admin.actualizar.titulo}">Actualizar Estado de Orden</span>
+                            </h4>
+                            <form th:action="@{/admin/ordenes/{id}/actualizar-estado(id=${orden.id})}" method="post" class="estado-form">
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="estado" class="form-label" th:text="#{detalle.orden.admin.actualizar.label}">Estado de la Orden</label>
+                                        <select id="estado" name="estado" class="form-select">
+                                            <option th:each="estadoOption : ${estadosOrden}"
+                                                    th:value="${estadoOption}"
+                                                    th:selected="${estadoOption == orden.estado}">
+                                                <th:block th:switch="${estadoOption}">
+                                                    <span th:case="'PENDIENTE'" th:text="#{detalle.orden.admin.estado.pendiente}">PENDIENTE</span>
+                                                    <span th:case="'PAGADA'" th:text="#{detalle.orden.admin.estado.pagada}">PAGADA</span>
+                                                    <span th:case="'COMPLETADA'" th:text="#{detalle.orden.admin.estado.completada}">COMPLETADA</span>
+                                                    <span th:case="'CANCELADA'" th:text="#{detalle.orden.admin.estado.cancelada}">CANCELADA</span>
+                                                    <span th:case="*" th:text="${estadoOption}">DESCONOCIDO</span>
+                                                </th:block>
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn-update">
+                                            <i class="fas fa-save"></i>
+                                            <span th:text="#{detalle.orden.admin.actualizar.boton}">Actualizar Estado</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Botón para cancelar orden -->
+                        <div class="cancel-section">
+                            <form th:action="@{/admin/ordenes/{id}/cancelar(id=${orden.id})}" method="post" class="cancel-form">
+                                <button type="submit" class="btn-cancel"
+                                        th:disabled="${orden.estado == T(com.usco.barber.model.EstadoOrden).CANCELADA}">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span th:text="#{detalle.orden.admin.cancelar.boton}">Cancelar Orden</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de la cita -->
+                <div class="cita-info-card" th:if="${orden.cita != null}">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <i class="fas fa-calendar-check"></i>
+                            <h3 th:text="#{detalle.orden.admin.cita.titulo}">Información de la Cita</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="cita-details-grid">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-day"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.cita.fecha}">Fecha</label>
+                                    <span th:text="${#temporals.format(orden.cita.fecha, 'dd/MM/yyyy')}">24/05/2025</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.cita.hora}">Hora</label>
+                                    <span th:text="${orden.cita.hora}">10:00</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.cita.estado}">Estado</label>
+                                    <span th:text="${orden.cita.estadoNombre}">Confirmada</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-cut"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.cita.barbero}">Barbero</label>
+                                    <!-- ✅ BARBERO DE CITA CORREGIDO: -->
+                                    <span th:if="${orden.cita.barbero != null}" th:text="${orden.cita.barbero.nombre}"></span>
+                                    <span th:unless="${orden.cita.barbero != null}" th:text="#{detalle.orden.admin.cita.barbero.no.asignado}">No asignado</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles de los servicios -->
+                <div class="servicios-card">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <i class="fas fa-list"></i>
+                            <h3 th:text="#{detalle.orden.admin.servicios.titulo}">Servicios Solicitados</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="servicios-table-container">
+                            <table class="servicios-table">
+                                <thead>
+                                <tr>
+                                    <th><i class="fas fa-cut"></i> <span th:text="#{detalle.orden.admin.servicios.servicio}">Servicio</span></th>
+                                    <th><i class="fas fa-sort-numeric-up"></i> <span th:text="#{detalle.orden.admin.servicios.cantidad}">Cantidad</span></th>
+                                    <th><i class="fas fa-dollar-sign"></i> <span th:text="#{detalle.orden.admin.servicios.precio}">Precio</span></th>
+                                    <th><i class="fas fa-calculator"></i> <span th:text="#{detalle.orden.admin.servicios.subtotal}">Subtotal</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="item : ${orden.items}" class="servicio-row">
+                                    <td>
+                                        <div class="servicio-info">
+                                            <span class="servicio-name" th:text="${item.nombreServicio}">Corte de Cabello</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="cantidad-badge" th:text="${item.cantidad}">1</span>
+                                    </td>
+                                    <td>
+                                        <span class="precio" th:text="'$' + ${#numbers.formatDecimal(item.precioUnitario, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                                    </td>
+                                    <td>
+                                        <span class="subtotal" th:text="'$' + ${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr class="total-row">
+                                    <td colspan="3" class="total-label">
+                                        <strong th:text="#{detalle.orden.admin.servicios.total.general}">Total General:</strong>
+                                    </td>
+                                    <td class="total-amount">
+                                        <strong th:text="'$' + ${#numbers.formatDecimal(orden.total, 0, 'COMMA', 0, 'POINT')}">$15,000</strong>
+                                    </td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del pago -->
+            <div class="col-lg-4">
+                <div class="pago-info-card" th:if="${orden.pago != null}">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <i class="fas fa-credit-card"></i>
+                            <h3 th:text="#{detalle.orden.admin.pago.titulo}">Información del Pago</h3>
+                        </div>
+                        <div class="header-badge">
+                            <span class="payment-badge"
+                                  th:classappend="${orden.pago.estado == 'PENDIENTE' ? 'payment-pending' :
+                                                 orden.pago.estado == 'APROBADO' ? 'payment-approved' :
+                                                 orden.pago.estado == 'RECHAZADO' ? 'payment-rejected' :
+                                                 'payment-unknown'}">
+                                <th:block th:switch="${orden.pago.estado}">
+                                    <span th:case="'PENDIENTE'" th:text="#{detalle.orden.admin.pago.pendiente}">PENDIENTE</span>
+                                    <span th:case="'APROBADO'" th:text="#{detalle.orden.admin.pago.aprobado}">APROBADO</span>
+                                    <span th:case="'RECHAZADO'" th:text="#{detalle.orden.admin.pago.rechazado}">RECHAZADO</span>
+                                    <span th:case="*" th:text="${orden.pago.estado}">DESCONOCIDO</span>
+                                </th:block>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="pago-details">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.pago.referencia}">Referencia</label>
+                                    <span th:text="${orden.pago.referenciaPago}">REF-123456</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-money-bill"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.pago.metodo}">Método</label>
+                                    <!-- ✅ MÉTODO DE PAGO CORREGIDO: -->
+                                    <span th:if="${orden.pago.metodoPago != null and !orden.pago.metodoPago.trim().isEmpty()}"
+                                          th:text="${orden.pago.metodoPago}"></span>
+                                    <span th:unless="${orden.pago.metodoPago != null and !orden.pago.metodoPago.trim().isEmpty()}"
+                                          th:text="#{detalle.orden.admin.pago.metodo.no.especificado}">No especificado</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.pago.monto}">Monto</label>
+                                    <span class="monto-pago" th:text="'$' + ${#numbers.formatDecimal(orden.pago.monto, 0, 'COMMA', 0, 'POINT')}">$15,000</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <label th:text="#{detalle.orden.admin.pago.fecha}">Fecha</label>
+                                    <span th:text="${#temporals.format(orden.pago.fechaPago, 'dd/MM/yyyy HH:mm')}">23/05/2025 20:30</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detalles adicionales del pago -->
+                        <div th:if="${orden.pago.detalleTransaccion}" class="transaccion-details">
+                            <h5>
+                                <i class="fas fa-info-circle"></i>
+                                <span th:text="#{detalle.orden.admin.transaccion.titulo}">Detalles de Transacción</span>
+                            </h5>
+                            <div class="transaccion-content">
+                                <pre th:text="${orden.pago.detalleTransaccion}">[[#{detalle.orden.admin.transaccion.contenido}]]</pre>
+                            </div>
+                        </div>
+
+                        <!-- Formulario para actualizar estado del pago -->
+                        <div class="pago-update-section">
+                            <h5>
+                                <i class="fas fa-edit"></i>
+                                <span th:text="#{detalle.orden.admin.pago.actualizar.titulo}">Actualizar Estado de Pago</span>
+                            </h5>
+                            <form th:action="@{/admin/ordenes/{id}/actualizar-pago(id=${orden.id})}" method="post" class="pago-form">
+                                <input type="hidden" name="pagoId" th:value="${orden.pago.id}">
+                                <div class="form-group">
+                                    <label for="estadoPago" class="form-label" th:text="#{detalle.orden.admin.pago.actualizar.label}">Estado del Pago</label>
+                                    <select id="estadoPago" name="estadoPago" class="form-select">
+                                        <option th:each="estadoOption : ${estadosPago}"
+                                                th:value="${estadoOption}"
+                                                th:selected="${estadoOption == orden.pago.estado}">
+                                            <th:block th:switch="${estadoOption}">
+                                                <span th:case="'PENDIENTE'" th:text="#{detalle.orden.admin.pago.pendiente}">PENDIENTE</span>
+                                                <span th:case="'APROBADO'" th:text="#{detalle.orden.admin.pago.aprobado}">APROBADO</span>
+                                                <span th:case="'RECHAZADO'" th:text="#{detalle.orden.admin.pago.rechazado}">RECHAZADO</span>
+                                                <span th:case="*" th:text="${estadoOption}">DESCONOCIDO</span>
+                                            </th:block>
+                                        </option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn-update-pago">
+                                    <i class="fas fa-save"></i>
+                                    <span th:text="#{detalle.orden.admin.pago.actualizar.boton}">Actualizar Estado de Pago</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sin pago registrado -->
+                <div class="no-pago-card" th:unless="${orden.pago != null}">
+                    <div class="card-header">
+                        <div class="header-title">
+                            <i class="fas fa-credit-card"></i>
+                            <h3 th:text="#{detalle.orden.admin.pago.titulo}">Información del Pago</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="no-pago-content">
+                            <div class="no-pago-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h4 th:text="#{detalle.orden.admin.sin.pago.titulo}">Sin Pago Registrado</h4>
+                            <p th:text="#{detalle.orden.admin.sin.pago.descripcion}">Esta orden no tiene un pago registrado en el sistema.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/admin/detalle.js}"></script>
+<script th:src="@{/js/navbar.js}"></script>
+<script th:src="@{/js/footer.js}"></script>
+
+<script th:inline="javascript">
+    // Mensajes internacionalizados para JavaScript
+    window.i18nMessages = {
+        // Títulos y encabezados
+        titulo: /*[[#{detalle.orden.admin.titulo}]]*/ 'Detalle de Orden - Barber Shop',
+        encabezado: /*[[#{detalle.orden.admin.encabezado}]]*/ 'Detalle de Orden',
+        subtitulo: /*[[#{detalle.orden.admin.subtitulo}]]*/ 'Información completa y gestión de la orden',
+
+        // Navegación
+        volverOrdenes: /*[[#{detalle.orden.admin.volver.ordenes}]]*/ 'Volver a Órdenes',
+        actualizar: /*[[#{detalle.orden.admin.actualizar}]]*/ 'Actualizar',
+
+        // Información de la orden
+        infoTitulo: /*[[#{detalle.orden.admin.info.titulo}]]*/ 'Información de la Orden',
+        numeroOrden: /*[[#{detalle.orden.admin.info.numero}]]*/ 'Nº Orden',
+        cliente: /*[[#{detalle.orden.admin.info.cliente}]]*/ 'Cliente',
+        correo: /*[[#{detalle.orden.admin.info.correo}]]*/ 'Correo',
+        telefono: /*[[#{detalle.orden.admin.info.telefono}]]*/ 'Teléfono',
+        fechaCreacion: /*[[#{detalle.orden.admin.info.fecha.creacion}]]*/ 'Fecha Creación',
+        barbero: /*[[#{detalle.orden.admin.info.barbero}]]*/ 'Barbero',
+        total: /*[[#{detalle.orden.admin.info.total}]]*/ 'Total',
+
+        // Estados de orden
+        estadoPendiente: /*[[#{detalle.orden.admin.estado.pendiente}]]*/ 'PENDIENTE',
+        estadoPagada: /*[[#{detalle.orden.admin.estado.pagada}]]*/ 'PAGADA',
+        estadoCompletada: /*[[#{detalle.orden.admin.estado.completada}]]*/ 'COMPLETADA',
+        estadoCancelada: /*[[#{detalle.orden.admin.estado.cancelada}]]*/ 'CANCELADA',
+
+        // Actualización de estado
+        actualizarTitulo: /*[[#{detalle.orden.admin.actualizar.titulo}]]*/ 'Actualizar Estado de Orden',
+        actualizarLabel: /*[[#{detalle.orden.admin.actualizar.label}]]*/ 'Estado de la Orden',
+        actualizarBoton: /*[[#{detalle.orden.admin.actualizar.boton}]]*/ 'Actualizar Estado',
+        cancelarBoton: /*[[#{detalle.orden.admin.cancelar.boton}]]*/ 'Cancelar Orden',
+
+        // Información de la cita
+        citaTitulo: /*[[#{detalle.orden.admin.cita.titulo}]]*/ 'Información de la Cita',
+        citaFecha: /*[[#{detalle.orden.admin.cita.fecha}]]*/ 'Fecha',
+        citaHora: /*[[#{detalle.orden.admin.cita.hora}]]*/ 'Hora',
+        citaEstado: /*[[#{detalle.orden.admin.cita.estado}]]*/ 'Estado',
+        citaBarbero: /*[[#{detalle.orden.admin.cita.barbero}]]*/ 'Barbero',
+
+        // Servicios
+        serviciosTitulo: /*[[#{detalle.orden.admin.servicios.titulo}]]*/ 'Servicios Solicitados',
+        serviciosServicio: /*[[#{detalle.orden.admin.servicios.servicio}]]*/ 'Servicio',
+        serviciosCantidad: /*[[#{detalle.orden.admin.servicios.cantidad}]]*/ 'Cantidad',
+        serviciosPrecio: /*[[#{detalle.orden.admin.servicios.precio}]]*/ 'Precio',
+        serviciosSubtotal: /*[[#{detalle.orden.admin.servicios.subtotal}]]*/ 'Subtotal',
+        serviciosTotalGeneral: /*[[#{detalle.orden.admin.servicios.total.general}]]*/ 'Total General:',
+
+        // Información del pago
+        pagoTitulo: /*[[#{detalle.orden.admin.pago.titulo}]]*/ 'Información del Pago',
+        pagoReferencia: /*[[#{detalle.orden.admin.pago.referencia}]]*/ 'Referencia',
+        pagoMetodo: /*[[#{detalle.orden.admin.pago.metodo}]]*/ 'Método',
+        pagoMonto: /*[[#{detalle.orden.admin.pago.monto}]]*/ 'Monto',
+        pagoFecha: /*[[#{detalle.orden.admin.pago.fecha}]]*/ 'Fecha',
+
+        // Estados de pago
+        pagoPendiente: /*[[#{detalle.orden.admin.pago.pendiente}]]*/ 'PENDIENTE',
+        pagoAprobado: /*[[#{detalle.orden.admin.pago.aprobado}]]*/ 'APROBADO',
+        pagoRechazado: /*[[#{detalle.orden.admin.pago.rechazado}]]*/ 'RECHAZADO',
+
+        // Actualización de pago
+        pagoActualizarTitulo: /*[[#{detalle.orden.admin.pago.actualizar.titulo}]]*/ 'Actualizar Estado de Pago',
+        pagoActualizarLabel: /*[[#{detalle.orden.admin.pago.actualizar.label}]]*/ 'Estado del Pago',
+        pagoActualizarBoton: /*[[#{detalle.orden.admin.pago.actualizar.boton}]]*/ 'Actualizar Estado de Pago',
+
+        // Sin pago
+        sinPagoTitulo: /*[[#{detalle.orden.admin.sin.pago.titulo}]]*/ 'Sin Pago Registrado',
+        sinPagoDescripcion: /*[[#{detalle.orden.admin.sin.pago.descripcion}]]*/ 'Esta orden no tiene un pago registrado en el sistema.',
+
+        // Estados de datos
+        noAsignado: /*[[#{detalle.orden.admin.info.barbero.no.asignado}]]*/ 'No asignado',
+        noDisponible: /*[[#{detalle.orden.admin.info.telefono.no.disponible}]]*/ 'No disponible',
+        noEspecificado: /*[[#{detalle.orden.admin.pago.metodo.no.especificado}]]*/ 'No especificado',
+
+        // Detalles de transacción
+        transaccionTitulo: /*[[#{detalle.orden.admin.transaccion.titulo}]]*/ 'Detalles de Transacción',
+        transaccionContenido: /*[[#{detalle.orden.admin.transaccion.contenido}]]*/ 'Detalles de la transacción...',
+
+        // Mensajes JavaScript
+        confirmacionActualizar: /*[[#{detalle.orden.admin.js.confirmacion.actualizar}]]*/ '¿Estás seguro de que deseas actualizar el estado?',
+        confirmacionCancelar: /*[[#{detalle.orden.admin.js.confirmacion.cancelar}]]*/ '¿Estás seguro de que deseas cancelar esta orden?',
+        errorActualizar: /*[[#{detalle.orden.admin.js.error.actualizar}]]*/ 'Error al actualizar el estado',
+        errorCargar: /*[[#{detalle.orden.admin.js.error.cargar}]]*/ 'Error al cargar los detalles de la orden',
+        actualizando: /*[[#{detalle.orden.admin.js.actualizando}]]*/ 'Actualizando...',
+        cancelando: /*[[#{detalle.orden.admin.js.cancelando}]]*/ 'Cancelando...',
+        guardando: /*[[#{detalle.orden.admin.js.guardando}]]*/ 'Guardando cambios...',
+        cargando: /*[[#{detalle.orden.admin.js.cargando}]]*/ 'Cargando detalles...'
+    };
+
+    // Variables de la orden
+    window.ordenData = {
+        id: /*[[${orden.id}]]*/ 0,
+        numeroOrden: /*[[${orden.numeroOrden}]]*/ '',
+        estado: /*[[${orden.estado}]]*/ '',
+        total: /*[[${orden.total}]]*/ 0
+    };
+</script>
+
+</body>
+</html>
+

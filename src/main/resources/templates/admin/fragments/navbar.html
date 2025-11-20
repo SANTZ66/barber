@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark" th:fragment="navbar">
+  <a class="navbar-brand" href="#">Barber Admin</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarNav">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" th:href="@{/admin/barberos}">Barberos</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" th:href="@{/admin/citas}">Citas</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a>
+      </li>
+    </ul>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <form th:action="@{/logout}" method="post">
+          <button type="submit" class="btn btn-link nav-link">Cerrar sesión</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</nav>
+</body>
+</html>
